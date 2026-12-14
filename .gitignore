@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Odoo & PostgreSQL local/backup files
+config/odoo.conf
+backups/
+filestore/
+sessions/
+pgdata/
+*.dump
+*.sql
+*.zip
+.DS_Store
