@@ -44,7 +44,7 @@ Ba mã con và các ràng buộc `C01–C20` là cách phân rã của tài li�
 - **Kích hoạt** · Chọn **Tạo đề xuất từ hồ sơ** tại luồng soạn hoặc duyệt bài. Xử lý hàng loạt chỉ được chạy theo lịch và phạm vi đã duyệt.
 - **Precondition** · Khi vận hành, G0 và G1 phải được duyệt, mô hình đã qua G2, có checkpoint nội bộ hợp lệ và người dùng đã đăng nhập.
 
-#### 1. Input (Tham số đầu vào)
+#### 1. Input
 
 | Trường đề xuất | Kiểu dữ liệu | Bắt buộc | Mô tả |
 | --- | --- | --- | --- |
@@ -56,7 +56,7 @@ Ba mã con và các ràng buộc `C01–C20` là cách phân rã của tài li�
 | `cutoff_time`, `source_version_map` | Datetime, JSON | Tự gán | Mốc chốt thông tin và phiên bản của hồ sơ, ghi chú, tài liệu liên quan. |
 | `idempotency_key` | Char | Có | Mã của một yêu cầu nghiệp vụ, được dùng lại khi gửi lại cùng yêu cầu. |
 
-#### 2. Constraints / Conditions (Ràng buộc)
+#### 2. Constraints
 
 - **`C01` — Quyền yêu cầu.** Kiểm tra quyền trên mô hình, bản ghi, Group, tệp và phạm vi được phép dùng làm tri thức ngay tại máy chủ. Kiểm tra cả yêu cầu trực tiếp qua RPC và tác vụ theo lịch. Quyền xem phiếu không tự cấp quyền công bố thông tin trong phiếu.
 - **`C02` — Tính hợp lệ.** Phiếu phải đã đóng, có bằng chứng xác nhận kết quả và có ghi chú xử lý. Phân biệt “đã thử” với “đã khắc phục thành công”. Loại nguồn hết hiệu lực hoặc ngoài quyền trước khi gửi dữ liệu sang mô hình.
@@ -65,14 +65,17 @@ Ba mã con và các ràng buộc `C01–C20` là cách phân rã của tài li�
 - **`C05` — Chống gửi trùng.** Dùng ràng buộc duy nhất trong cơ sở dữ liệu theo người gửi, loại tác vụ và mã yêu cầu. Cùng mã và cùng nội dung trả lại lần chạy cũ sau khi kiểm tra quyền. Cùng mã nhưng khác hồ sơ hoặc phiên bản thì báo xung đột.
 - **`C06` — Hàng đợi.** Tạo lần chạy và đưa tác vụ vào hàng đợi trong cùng giao dịch Odoo. Nếu giao dịch thất bại, hoàn tác cả hai. Giao diện trả mã theo dõi ngay, không chờ mô hình sinh bài. Việc sinh bài dài chạy bất đồng bộ. Ghi trạng thái, số lần thử, thời gian tạo, bắt đầu, kết thúc, tóm tắt lỗi và mã kết quả. Cơ chế hàng đợi cụ thể chờ nhóm chốt.
 
-#### 3. Output / System Response
+#### 3. Output
 
-| Tình huống | Phản hồi và tác động |
-| --- | --- |
-| **Happy Case** · Hồ sơ đạt điều kiện | Tạo `run_id` với `task_type = knw_ai_02` và `state = queued`. Hiển thị mã theo dõi. Chưa có bài tri thức. |
-| **Unhappy Case** · Thiếu quyền | Từ chối truy cập, không tiết lộ nội dung hồ sơ và không xếp hàng. |
-| **Unhappy Case** · Phiếu còn mở, thiếu xác nhận hoặc thiếu nguồn | Thông báo điều kiện cần bổ sung cho người có quyền. Dừng trước khi gọi mô hình. |
-| **Gửi lại** | Trả lần chạy có sẵn hoặc báo xung đột theo `C05`. Không phát sinh tác vụ thứ hai. |
+Mã theo dõi `run_id` và trạng thái `queued` của tác vụ `knw_ai_02`, hoặc thông báo từ chối. Bước này chưa sinh bài tri thức.
+
+#### 4. Happy Case
+
+An gửi phiếu `HD-017` v3 đã đóng, có xác nhận và đủ quyền sử dụng. Odoo lưu bản chụp v3, tạo một tác vụ và trả mã theo dõi. Gửi lại cùng yêu cầu trả cùng mã. Xem `TC-MF07-01`, `TC-MF07-06`.
+
+#### 5. Unhappy Case
+
+Phiếu còn mở, thiếu xác nhận hoặc người gửi chỉ được xem mà không được dùng phiếu làm nguồn. Hệ thống dừng trước khi xếp hàng và không tiết lộ dữ liệu ngoài quyền. Nếu cùng mã yêu cầu được dùng cho phiếu khác, báo xung đột. Xem `TC-MF07-02`, `TC-MF07-03`, `TC-MF07-06`.
 
 ---
 
@@ -91,7 +94,7 @@ Ba mã con và các ràng buộc `C01–C20` là cách phân rã của tài li�
 | `tokenizer_version`, `schema_version` | Char | Có | Phiên bản bộ tách từ và cấu trúc đầu vào, đầu ra. |
 | `validation_policy` | Tham chiếu cấu hình | Có | Quy tắc kiểm chứng, ẩn dữ liệu, cảnh báo và ngưỡng từ chối đã duyệt. |
 
-#### 2. Constraints / Conditions (Ràng buộc)
+#### 2. Constraints
 
 - **`C07` — Kiểm tra lại nguồn.** Trước khi chạy và trước khi trả kết quả, đối chiếu quyền hiện tại của người yêu cầu, Group, phiên bản và hiệu lực nguồn với bản chụp. Nếu thay đổi ảnh hưởng đến kết quả, dừng và đánh dấu hết hiệu lực (`expired`).
 - **`C08` — Chạy nội bộ.** Chỉ dùng checkpoint đã xác minh và dịch vụ có tên, cổng, chủ vận hành trong danh sách cho phép. Chặn kết nối ra Internet, chuyển hướng ra ngoài và gửi dữ liệu qua nhật ký, ảnh hoặc liên kết xem trước. Không tự chuyển sang dịch vụ đám mây khi gặp lỗi.
@@ -101,18 +104,21 @@ Ba mã con và các ràng buộc `C01–C20` là cách phân rã của tài li�
 - **`C12` — Truy vết.** Liên kết kết quả với lần chạy, bản chụp, thời điểm chốt, phiên bản nguồn, cấu trúc dữ liệu, mô hình, mức chắc chắn và các cảnh báo. Lưu phần AI sinh ban đầu riêng với nội dung người dùng chỉnh sửa.
 - **`C13` — Lỗi vận hành.** Khi dịch vụ ngừng hoạt động, quá thời gian hoặc hết bộ nhớ, ghi mã lỗi và mã theo dõi. Chỉ thử lại lỗi tạm thời theo giới hạn cấu hình, không nhân đôi kết quả. Mất quyền, dữ liệu sai hoặc thiếu nguồn cần được xử lý trước khi gửi yêu cầu mới. Người dùng vẫn soạn và duyệt bài thủ công được.
 
-#### 3. Output / System Response
+#### 3. Output
 
-Nếu mô hình xử lý xong, lần chạy chuyển sang `done` dù kết quả là một đề xuất hay quyết định từ chối vì thiếu căn cứ. Lỗi kỹ thuật và dữ liệu hết hiệu lực được ghi nhận riêng.
+Lần chạy hoàn tất có trạng thái `done`. Kết quả nghiệp vụ là đề xuất `proposed` có trích dẫn, báo cáo ẩn thông tin, cảnh báo và mức chắc chắn, hoặc `abstained` kèm lý do thiếu căn cứ. Lỗi kỹ thuật được ghi riêng.
 
-| Kết quả | Trạng thái đề xuất | Nội dung người dùng nhận được |
-| --- | --- | --- |
-| **Happy Case** · Đủ căn cứ | `proposed` | Bài gợi ý bốn phần, trích dẫn đến phiên bản nguồn, báo cáo ẩn dữ liệu, cảnh báo nếu có và mức chắc chắn. Có thể mở để đối chiếu. |
-| **Thiếu căn cứ** | `abstained` | Giải thích thiếu hoặc mâu thuẫn ở đâu, cần xác minh thêm gì. Không cho chấp nhận thành bài nháp. |
-| **Nguồn hoặc quyền đổi** | `expired` nếu đã có đề xuất | Khóa kết quả cũ, yêu cầu kiểm tra lại nguồn. Nếu chưa sinh đề xuất thì kết thúc lần chạy với lý do hết hiệu lực. |
-| **Unhappy Case** · Lỗi kỹ thuật | Không tạo đề xuất dùng được | Lần chạy ở trạng thái `failed`. Có mã theo dõi, hướng xử lý và lựa chọn soạn thủ công. |
+#### 4. Happy Case
 
-#### 4. Ví dụ đối chiếu nguồn — Phiếu `HD-017` phiên bản 3
+Với `HD-017` v3, AI tạo đủ bốn phần, dẫn `S3` cho thao tác quên mạng và kết nối lại, ẩn email và không khẳng định nguyên nhân chưa rõ. Xem `TC-MF07-07`, `TC-MF07-08`.
+
+#### 5. Unhappy Case
+
+- **Thiếu bằng chứng.** Khi thiếu `S3`, hệ thống trả `abstained`, nêu dữ kiện cần xác minh và chặn tạo nháp. Đây là phản hồi hợp lệ khi thiếu nguồn. Xem `TC-MF07-09`.
+- **Quyền hoặc nguồn thay đổi.** Dừng sử dụng kết quả, đánh dấu `expired` nếu đã có đề xuất, nếu chưa có thì ghi lý do hết hiệu lực. Xem `TC-MF07-10`, `TC-MF07-16`.
+- **Dịch vụ lỗi.** Ghi `failed`, trả mã theo dõi và cho soạn thủ công. Thử lại sau khi khôi phục không tạo bản trùng. Xem `TC-MF07-18`.
+
+#### Ví dụ đối chiếu nguồn — Phiếu `HD-017` phiên bản 3
 
 Dữ liệu giả lập dưới đây dùng để minh họa cách kiểm tra. Phiếu đã đóng, có xác nhận và được phép dùng sau khi ẩn thông tin riêng.
 
@@ -149,7 +155,7 @@ Báo cáo ẩn dữ liệu chỉ ghi “`S1` · Email · 1 giá trị đã ẩn�
 | `decision_reason` | Text | Khi sửa hoặc từ chối | Lý do điều chỉnh hoặc lý do không sử dụng đề xuất. |
 | `topic_id`, `tag_ids`, `owner_id`, `group_ids` | Liên kết | Khi chấp nhận, Tag tùy chọn | Một Topic chính, các Tag phẳng, Owner chịu trách nhiệm và Group được phép đọc sau công bố. Không tự mở rộng quyền nguồn. |
 
-#### 2. Constraints / Conditions (Ràng buộc)
+#### 2. Constraints
 
 - **`C14` — Đối chiếu theo quyền.** Hiển thị song song ghi chú được phép xem, đề xuất, nguồn, mức chắc chắn và cảnh báo. Kiểm tra quyền cả khi mở URL trực tiếp, gọi RPC, tải tệp, xem bản lưu tạm hoặc xuất dữ liệu. Người cùng nhóm quyền không mặc nhiên được mở đề xuất của nhau.
 - **`C15` — Chỉnh sửa có kiểm soát.** Lưu lịch sử chỉnh sửa và lý do. Kiểm tra lại nguồn, phần đã ẩn và nội dung hiển thị an toàn sau mỗi lần sửa. Chặn nhận định mới thiếu bằng chứng. Việc sửa không đồng nghĩa với chấp nhận.
@@ -159,14 +165,17 @@ Báo cáo ẩn dữ liệu chỉ ghi “`S1` · Email · 1 giá trị đã ẩn�
 - **`C19` — Từ chối.** Yêu cầu lý do, lưu người quyết định và thời điểm. Đề xuất đã bị từ chối không thể dùng để tạo nháp bằng cách gọi lại thao tác chấp nhận.
 - **`C20` — Nhật ký và phản hồi.** Ghi trạng thái trước và sau, người thao tác, lý do, phiên bản nội dung, mã nguồn và mô hình. Phản hồi chỉ được xem xét cho bộ dữ liệu phiên bản tiếp theo sau khi biên tập viên kiểm tra. Không tự học lại từ quyết định của người dùng.
 
-#### 3. Output / System Response
+#### 3. Output
 
-| Thao tác | Kết quả mong đợi |
-| --- | --- |
-| **Happy Case** · Chấp nhận | `proposal.state = accepted`, trả `article_id` của một bài `draft`. Người dùng mở được bài trong phạm vi được cấp. |
-| **Chỉnh sửa hợp lệ** | Giữ `proposed`, tăng phiên bản và lưu chênh lệch. Chưa tạo bài. |
-| **Từ chối có lý do** | `proposal.state = rejected`, lưu quyết định, không sinh bài. |
-| **Unhappy Cases** · Thiếu quyền, thiếu căn cứ, xung đột hoặc lỗi ghi | Chặn thao tác và hướng dẫn xử lý phù hợp. Không để lại bài nháp dở dang hoặc quyết định chấp nhận sai. |
+Nếu chấp nhận, trả `article_id` của một bài `draft` và ghi `proposal.state = accepted`. Chỉnh sửa hợp lệ giữ `proposed` và lưu phiên bản mới. Từ chối có lý do chuyển sang `rejected` và không sinh bài.
+
+#### 4. Happy Case
+
+Bình đối chiếu `S1–S4`, chọn Topic và chấp nhận. Hệ thống tạo đúng một bản nháp gắn nguồn, giữ phiếu ở trạng thái đóng. Nếu Bình chọn từ chối và ghi lý do, hệ thống chỉ lưu quyết định. Xem `TC-MF07-21`, `TC-MF07-24`.
+
+#### 5. Unhappy Case
+
+Nếu thiếu quyền, nguồn đã đổi phiên bản, nội dung thiếu căn cứ hoặc chứa dữ liệu riêng, hệ thống chặn tạo nháp. Nếu lỗi sau khi tạo bài nhưng trước khi ghi quyết định, hoàn tác toàn bộ giao dịch. Xem `TC-MF07-23`, `TC-MF07-25`, `TC-MF07-26`, `TC-MF07-29`.
 
 **Phân biệt ba trạng thái.** Lần chạy `done` chỉ cho biết xử lý kỹ thuật đã kết thúc. Đề xuất `accepted` nghĩa là người có quyền đã đồng ý tạo bản nháp. Bài `published` cần quyết định công bố riêng. Ba trạng thái này thuộc ba bản ghi khác nhau.
 
