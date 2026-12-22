@@ -136,7 +136,7 @@ Không commit `.env`, `config/odoo.conf`, database dump, filestore, token, mật
 | `controllers/` | HTTP route nếu thực sự cần; phải kiểm tra authentication/authorization |
 | `tests/` | Unit/TransactionCase/HttpCase và test phân quyền/tích hợp |
 
-Mọi người có thể tạo file rỗng cho các thư mục không phảu của mình. Tui khuyến khích nên có đầy đủ cấu trúc toàn project (kể cả folder đó mình chẳng đụng vào) ngay từ đầu sẽ dễ làm việc với nhau hơn.
+Mọi người có thể tạo file rỗng cho các thư mục không phải của mình. Tui khuyến khích nên có đầy đủ cấu trúc toàn project (kể cả folder đó mình chẳng đụng vào) ngay từ đầu sẽ dễ làm việc với nhau hơn.
 
 ---
 
