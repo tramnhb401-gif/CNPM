@@ -89,4 +89,3 @@ Quyền kiểm tra ở **server**, kể cả mở URL trực tiếp, gọi RPC, 
 | MF-04 | Bản sửa dùng lại chính quy trình duyệt này |
 | MF-05 | Sau khi công bố, cập nhật chỉ mục |
 | KNW-AI-02 | Bài nháp do AI sinh phải qua duyệt này mới được công bố |
-
