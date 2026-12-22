@@ -30,15 +30,74 @@ Mã **FR** xác định chức năng, **MF** mô tả luồng chính, **RQ-CORE*
 **Ranh giới.** `KNW-FR-02` cung cấp bản công bố. `KNW-FR-04` quản lý lịch sử và bản sửa. `KNW-FR-05` cung cấp phân loại, liên kết và trạng thái lưu trữ. Tìm theo câu hỏi bằng mô hình tự huấn luyện thuộc `KNW-FR-06`. Kết quả từ luồng đó cũng phải qua kiểm tra quyền và phiên bản của FR-03.
 
 
-### Phân rã theo thao tác
+### `KNW-FR-03.1` — Tìm bài theo từ khóa và bộ lọc
 
-| Mã chi tiết | Input | Constraints · Kiểm tra ở máy chủ | Output | Ca đối chiếu |
-| --- | --- | --- | --- | --- |
-| `KNW-FR-03.1` · Tìm | Từ khóa, Topic, danh sách Tag | C01 · Bộ lọc chỉ thu hẹp phạm vi. C02 · Lọc quyền, Group và bản công bố trước truy xuất. | Danh sách hợp lệ hoặc thông báo rỗng. | 01–03, 10 |
-| `KNW-FR-03.2` · Đọc và mở nguồn | Mã bài, phiên bản và nguồn | C03 · Không lộ bài riêng qua gợi ý, số lượng hoặc điểm. C04 · Kiểm tra lại quyền từng bài và tệp khi mở. | Bài đúng phiên bản, nguồn hợp lệ hoặc thông báo không khả dụng. | 03–07, 09, 11–12 |
-| `KNW-FR-03.3` · Phản hồi | Bài, phiên bản, nhận xét, mã yêu cầu | C05 · Xác thực người gửi và chống ghi trùng. | Một phản hồi cho mỗi yêu cầu hợp lệ. | 08 |
+#### 1. Input
+
+Người đọc nhập từ khóa, có thể chọn Topic và các Tag. Hệ thống lấy danh tính và nhóm quyền từ phiên đăng nhập.
+
+#### 2. Constraints
+
+`C01` Bộ lọc chỉ thu hẹp phạm vi. `C02` Trước khi xếp hạng, loại bài ngoài quyền, bản chưa công bố và bài hết hiệu lực. Áp dụng cùng quy tắc cho gợi ý và số đếm.
+
+#### 3. Output
+
+Danh sách bài được phép đọc, kèm phiên bản công bố và thông tin nguồn được phép hiển thị. Nếu danh sách rỗng, trả thông báo chung.
+
+#### 4. Happy Case
+
+An tìm “Wi-Fi” và chọn Mạng nội bộ. Kết quả chỉ có `KB-01` v2, dù tác giả đang soạn v3. Xem `TC-03-01`, `TC-03-02`.
+
+#### 5. Unhappy Case
+
+An tìm cụm từ chỉ xuất hiện trong v3 chưa duyệt. Hệ thống trả “Không tìm thấy bài phù hợp” và không gợi ý tên bài từ bản nháp. Xem `TC-03-02`, `TC-03-03`.
+
+### `KNW-FR-03.2` — Đọc bài và mở tài liệu nguồn
+
+#### 1. Input
+
+Người đọc chọn mã bài và phiên bản từ kết quả hoặc URL trực tiếp. Khi mở nguồn, yêu cầu kèm mã tài liệu và phiên bản nguồn.
+
+#### 2. Constraints
+
+`C03` Không tiết lộ dữ liệu ngoài quyền. `C04` Kiểm tra lại quyền và hiệu lực khi mở từng bài, tệp hoặc bản xem trước. Quyền đọc bài không tự cấp quyền tải nguồn.
+
+#### 3. Output
+
+Nội dung đúng phiên bản, thời điểm công bố, người chịu trách nhiệm và liên kết nguồn hợp lệ. Nếu phiên bản đã thay đổi, thông báo cho người đọc.
+
+#### 4. Happy Case
+
+An mở `KB-01` v2 rồi mở `POLICY-A` v2. Cả hai khớp phiên bản đã dẫn và An có quyền đọc từng tài liệu. Xem `TC-03-01`.
+
+#### 5. Unhappy Case
+
+Nếu chỉ mất quyền đọc nguồn, An vẫn đọc được bài nhưng không xem trước hoặc tải tệp. Nếu mất quyền đọc bài sau khi tìm, cả URL cũ cũng bị chặn. Xem `TC-03-04`, `TC-03-12`.
+
+### `KNW-FR-03.3` — Gửi phản hồi cho một phiên bản
+
+#### 1. Input
+
+Người đọc gửi mã bài, phiên bản đang đọc, nội dung phản hồi và mã yêu cầu. Hệ thống xác định người gửi từ phiên đăng nhập.
+
+#### 2. Constraints
+
+`C05` Xác thực người gửi và quyền đọc trước khi ghi. Một yêu cầu gửi lại với cùng mã và cùng nội dung chỉ tạo một phản hồi. Nếu ghi lỗi, hoàn tác toàn bộ lần ghi đó.
+
+#### 3. Output
+
+Xác nhận phản hồi đã ghi nhận cho đúng bài và phiên bản, hoặc thông báo không thể lưu.
+
+#### 4. Happy Case
+
+An gửi `FB-01` cho `KB-01` v2. Hệ thống lưu một phản hồi gắn với An và v2. Gửi lại cùng yêu cầu vẫn chỉ có một bản ghi. Xem `TC-03-08`.
+
+#### 5. Unhappy Case
+
+Khi ghi phản hồi mới với mã khác, giao dịch gặp lỗi. Hệ thống báo chưa lưu, không để lại bản ghi dở và giữ nguyên `FB-01`. Xem `TC-03-08`.
 
 **Ví dụ.** An tìm thấy bản công bố v2 trong khi tác giả đang trình v3. Reviewer chỉ được duyệt đúng bản đã gửi. Nếu nội dung thay đổi giữa lúc duyệt, tác giả phải trình lại. Cho đến khi v3 được công bố hợp lệ, kết quả tìm kiếm vẫn dùng v2.
+
 ## 2. Luồng chính KNW-MF-03
 
 | Bước | Người đọc | Hệ thống | Kết quả quan sát được |
