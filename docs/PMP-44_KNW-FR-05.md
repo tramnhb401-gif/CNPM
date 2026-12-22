@@ -30,13 +30,71 @@ Mã **FR** xác định chức năng, **MF** mô tả luồng chính, **RQ-CORE*
 
 **Ranh giới.** `KNW-FR-02` quản lý duyệt công bố. `KNW-FR-04` quản lý các phiên bản của cùng một bài. FR-05 quản lý quan hệ giữa các bài và việc ngừng sử dụng một bài. Bài thay thế có mã riêng và phải tự đáp ứng điều kiện công bố, hiệu lực và quyền đọc.
 
-### Phân rã theo thao tác
+### `KNW-FR-05.1` — Phân loại bài bằng Topic và Tag
 
-| Mã chi tiết | Actor và Input | Constraints · Ràng buộc | Output |
-| --- | --- | --- | --- |
-| `KNW-FR-05.1` · Phân loại | Knowledge Admin quản lý Topic, Tag. Author chọn khi soạn. | C01 · Topic tối đa 3 cấp, chỉ Admin quản trị danh mục. C02 · Mỗi bài có đúng một Topic chính và có thể có nhiều Tag phẳng. Không tạo Category riêng. | Phân loại hợp lệ hoặc lỗi chỉ rõ điều kiện bị vi phạm. |
-| `KNW-FR-05.2` · Liên kết | Author chọn bài đích, Reviewer kiểm tra khi duyệt. | C03 · Kiểm tra quyền độc lập tại mỗi đích. C04 · Phát hiện liên kết trùng hoặc hỏng, giữ nguồn và phiên bản gốc. | Liên kết hợp lệ hoặc cảnh báo không làm lộ bài riêng. |
-| `KNW-FR-05.3` · Lưu trữ | Knowledge Admin hoặc người có quyền chọn bài, lý do và đích thay thế nếu có. | C05 · Loại nguồn hết hiệu lực ngay cả khi chỉ mục chậm cập nhật. C06 · Giữ lịch sử và không hồi sinh quyền đã thu hồi. | Bài hết hiệu lực có dấu vết xử lý và trạng thái rõ tại từng nơi tham chiếu. |
+#### 1. Input
+
+Knowledge Admin nhập tên Topic, Topic cha nếu có hoặc tên Tag. Author chọn bài nháp, một Topic chính và các Tag có sẵn.
+
+#### 2. Constraints
+
+`C01` Chỉ Knowledge Admin quản lý danh mục. Topic tối đa ba cấp. `C02` Mỗi bài có đúng một Topic chính và có thể có nhiều Tag không phân cấp. Không tạo Category riêng.
+
+#### 3. Output
+
+Lưu phân loại trên bản đang sửa, giữ nguyên Group. Bản đang công bố vẫn giữ phân loại cũ đến khi bản sửa được duyệt.
+
+#### 4. Happy Case
+
+Lan chọn một Topic và hai Tag `wifi`, `windows` trên nháp. Hệ thống lưu đủ hai Tag. Khi bản sửa được duyệt, phân loại mới có hiệu lực. Xem `TC-05-13`, `TC-05-01`.
+
+#### 5. Unhappy Case
+
+Nếu Minh thêm cấp thứ tư hoặc Lan gán hai Topic chính qua RPC, hệ thống từ chối và giữ dữ liệu trước đó. Author không thể tự thêm Topic chung. Xem `TC-05-11`, `TC-05-12`, `TC-05-14`.
+
+### `KNW-FR-05.2` — Liên kết bài và kiểm tra quyền tại đích
+
+#### 1. Input
+
+Author chọn bản nháp nguồn và bài đích. Reviewer đối chiếu liên kết khi duyệt. Người đọc mở liên kết từ bài nguồn.
+
+#### 2. Constraints
+
+`C03` Kiểm tra quyền đọc độc lập tại từng đích. `C04` Phát hiện đích trùng, hỏng hoặc không còn hiệu lực. Giữ mã và phiên bản đã tham chiếu khi có bài thay thế.
+
+#### 3. Output
+
+Quan hệ giữa hai bài hợp lệ được lưu một lần. Người đọc chỉ thấy thông tin đích được phép xem.
+
+#### 4. Happy Case
+
+Lan liên kết nháp với `KB-04` hợp lệ. Người có quyền đọc cả hai bài mở được đích sau khi bài nguồn được công bố. Xem `TC-05-02`, `TC-05-03`.
+
+#### 5. Unhappy Case
+
+Lan thêm lại cùng đích hoặc chọn đích không tồn tại. Hệ thống cảnh báo, không nhân đôi quan hệ. Nếu An không thuộc HR, liên kết đến bài riêng của HR không lộ tiêu đề hoặc trích đoạn. Xem `TC-05-02`, `TC-05-15`.
+
+### `KNW-FR-05.3` — Lưu trữ và khôi phục bài
+
+#### 1. Input
+
+Người phụ trách gửi mã yêu cầu, bài, phiên bản, lý do và bài thay thế nếu có. Knowledge Admin hoặc người được ủy quyền xác nhận thao tác theo chính sách.
+
+#### 2. Constraints
+
+`C05` Loại bài đã lưu trữ khỏi tìm kiếm và nguồn AI hiện hành ngay cả khi chỉ mục chưa cập nhật. `C06` Giữ lịch sử, kiểm tra quyền và phiên bản trước khi ghi. Khôi phục không tự cấp lại quyền đã thu hồi.
+
+#### 3. Output
+
+Ghi trạng thái, người thực hiện, thời điểm và lý do. Giữ tham chiếu cũ có dấu hiệu hết hiệu lực, hiển thị riêng bài thay thế nếu được phép.
+
+#### 4. Happy Case
+
+Minh xác nhận `AR-01` cho `KB-01` v2. Hồ sơ cũ vẫn trỏ tới v2 đã lưu trữ. An thấy đường dẫn riêng đến `KB-04` v1. Khi khôi phục, hệ thống áp dụng quyền hiện tại. Xem `TC-05-03`, `TC-05-16`.
+
+#### 5. Unhappy Case
+
+Nếu v3 đã được công bố trước khi Minh xác nhận yêu cầu cho v2, hệ thống chặn thao tác và yêu cầu đối chiếu lại. Nếu lỗi giữa giao dịch, hoàn tác cả quyết định lẫn thay đổi trạng thái. Xem `TC-05-08`, `TC-05-10`.
 
 **Ví dụ phân loại.** Bài “Kết nối Wi-Fi nội bộ” chọn Topic chính Wi-Fi trong cây CNTT → Hạ tầng → Wi-Fi và hai Tag `wifi`, `windows`. Knowledge Admin ưu tiên ngừng dùng mục phân loại đã có tham chiếu để giữ lịch sử.
 
