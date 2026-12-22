@@ -90,30 +90,3 @@ Quyền kiểm tra ở **server**, kể cả mở URL trực tiếp, gọi RPC, 
 | MF-05 | Sau khi công bố, cập nhật chỉ mục |
 | KNW-AI-02 | Bài nháp do AI sinh phải qua duyệt này mới được công bố |
 
-## 8. Điểm đề bài chưa chốt (G0) và đề xuất
-
-| Câu hỏi | Đề xuất (nhóm chốt) |
-|---|---|
-| Duyệt mấy cấp? | **Một cấp.** Đề bài nói rõ tuyến duyệt nhiều cấp là chính sách cần xác nhận |
-| "Đủ thông tin tối thiểu" gồm gì? | Tiêu đề, chủ đề, nội dung không rỗng, người chịu trách nhiệm, ít nhất một nguồn hoặc đánh dấu "cần bổ sung" |
-| Phạm vi công bố là gì? | Theo chủ đề trong cùng công ty |
-| Tác giả có tự duyệt bài của mình? | Không (hai người khác nhau) |
-| Thời điểm công bố? | Ngay khi duyệt, chưa đặt lịch |
-
-## 9. Kịch bản kiểm tra (gợi ý)
-
-| ID | Kịch bản | Kết quả mong đợi |
-|---|---|---|
-| T-01 | Tác giả gửi duyệt bài thiếu nguồn | Báo thiếu, bài ở `draft` |
-| T-02 | Người duyệt duyệt bài đủ điều kiện | Bài `published`, có tên người duyệt, thời điểm, số phiên bản |
-| T-03 | Người duyệt từ chối kèm lý do | Bài về `draft`, tác giả thấy góp ý |
-| T-04 | Tác giả sửa sau khi gửi, người duyệt bấm duyệt | Báo xung đột, không công bố |
-| T-05 | Người đọc mở link bài `pending_review` | Bị từ chối |
-| T-06 | Người duyệt bấm duyệt hai lần | Chỉ một bản công bố |
-| T-07 | Hai người duyệt cùng lúc | Chỉ một kết quả có hiệu lực |
-| T-08 | Tác giả cố tự duyệt bài của mình | Bị từ chối (nếu chốt như đề xuất) |
-| T-09 | Thu hồi quyền người duyệt giữa chừng | Công bố bị chặn |
-
-## 10. Tiêu chí chấp nhận (AC-02, Đề bài)
-
-Bản công bố đúng bản đã duyệt và truy được người quyết định.
