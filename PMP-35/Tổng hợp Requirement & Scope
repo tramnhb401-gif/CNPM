@@ -1,0 +1,67 @@
+# PMP-35 — Requirement Traceability
+
+Nguồn Knowledge.zip / Knowledge/REQUIREMENTS.md. Owner đề xuất Trâm Nguyễn, cần xác nhận. Documented nghĩa là đã trích đặc tả, chưa nghiệm thu.
+
+| ID | Mô tả | Owner | Nguồn | Trạng thái |
+|---|---|---|---|---|
+| KNW-AC-01 | Người đọc thông thường không thấy bài nháp qua tìm kiếm hay URL. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-AC-02 | Bản công bố đúng bản được duyệt và truy được người quyết định. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-AC-03 | Kết quả không lộ nội dung bài nháp hoặc chủ đề bị giới hạn. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-AC-04 | Lịch sử dẫn tới bản cũ không bị thay thành nội dung mới âm thầm. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-AC-05 | Bài lưu trữ không được AI dùng như hướng dẫn hiện hành. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-AC-06 | đáp ứng mười RQ của KNW-AI-01, ngưỡng nhóm Ranking / semantic search đã khóa từ G0, các ca khó có dữ liệu thật/benchmark thích hợp và 30 ca tích hợp; có checkpoint học được và bằng chứng so sánh baseline/ablation. Không nghiệm thu bằng prompt, screenshot hoặc output ghi cứng. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-AC-07 | đáp ứng mười RQ của KNW-AI-02, ngưỡng nhóm Grounded generation đã khóa từ G0, các ca khó có dữ liệu thật/benchmark thích hợp và 30 ca tích hợp; có checkpoint học được và bằng chứng so sánh baseline/ablation. Không nghiệm thu bằng prompt, screenshot hoặc output ghi cứng. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-AI-01-RQ-01 | **Input:** Câu hỏi, bài/đoạn tri thức đã công bố, taxonomy và version; nguồn cá nhân bị loại khi không có quyền. **Target/ground truth:** Question–article/chunk relevance do người dùng nghiệp vụ đánh giá, có no-answer. Chốt schema, cutoff/horizon, nguồn và quyền trong manifest; không suy nhãn từ output model. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-AI-01-RQ-02 | Fine-tune dual encoder hoặc learned sparse retrieval, hard negatives trùng từ khác điều kiện. Phải nộp train code, objective/loss, cấu hình, seed, artifact checksum và checkpoint/adapter thay đổi. Đây là phương án kỹ thuật ERP.Core, không khẳng định vendor dùng đúng kiến trúc này. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-AI-01-RQ-03 | Sàn: 500 contexts, 2.000 candidates, 5.000 cặp có nhãn, 100 contexts test và ≥30% hard negatives. Group split theo nguồn query/context và thực thể; recommendation dùng chronological holdout theo user/session; không để cùng giao dịch/tài liệu/paraphrase xuất hiện ở hai tập. Đánh giá thêm cold-start/no-match; công bố candidate pool. Áp dụng DATA-01..04; nếu chưa có dữ liệu đủ phải dừng G0, không dựng test ngẫu nhiên để đạt số lượng. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-AI-01-RQ-04 | Top-k bài/đoạn và phần giải thích khớp ý, source/version và trạng thái thiếu kết quả. Output có input_snapshot, cutoff, model_version, source/schema version, confidence/uncertainty phù hợp và trạng thái abstained khi không đủ căn cứ. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-AI-01-RQ-05 | Bài bị thu hồi; hai phiên bản mâu thuẫn; câu hỏi Việt không dấu; hỏi nhiều ý; quyền vừa đổi. Phải có dữ liệu và kết quả mong đợi cho từng nhóm; ngoài happy path phải xử lý ít nhất hai điều kiện khó cùng xuất hiện, không chỉ test từng lỗi đơn lẻ. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-AI-01-RQ-06 | Hai baseline tối thiểu: BM25 và frozen dense retrieval. Cùng split/input/candidate pool; ít nhất hai ablation theo EXP-03. Nếu baseline liệt kê một họ rule/model, phải triển khai thêm đối chứng thống kê hoặc backbone đóng băng để đủ hai. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-AI-01-RQ-07 | Nhóm metric **Ranking / semantic search**, ngưỡng tại mục 5 chuẩn AI: nộp metric chính/phụ, CI/slices, calibration/coverage nếu có. Cải thiện so baseline mạnh nhất đã khóa; không tự hạ ngưỡng sau khi mở test. Ngưỡng là yêu cầu đề bài, chưa phải kết quả đo. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-AI-01-RQ-08 | KNW-MF-03: trả đoạn có quyền và đường mở đúng phiên bản, không chỉ chọn theo keyword. Giữ trạng thái đề nghị và chứng từ gốc riêng; áp dụng kết quả phải qua quyền, version check, validator và xác nhận con người. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-AI-01-RQ-09 | Train/infer/evaluate bằng model nhóm tự vận hành; không dùng API ngoài để thay phần học. Job có idempotency, retry/timeout/failed state, model registry/checksum; stale source/ACL làm kết quả hết hiệu lực. Áp dụng SYS-01..04 và LOCAL-01..03 khi xử lý qua Module AI. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-AI-01-RQ-10 | Ít nhất 30 ca tích hợp theo SYS-05, ≥20 lỗi model được phân tích, dữ liệu test độc lập và chạy lại được từ checkout sạch; demo chấp nhận/từ chối và model down. Ánh xạ KNW-FR-06 → KNW-MF-06 → KNW-AC-06 trong test matrix; thiếu artifact hoặc một gate G0..G4 thì chưa đạt. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-AI-02-RQ-01 | **Input:** Ticket/case đã đóng có xác nhận, ghi chú xử lý và nguồn được cho phép công bố. **Target/ground truth:** Cặp case–article do biên tập viên duyệt, mỗi bước xử lý có source span và thông tin cần ẩn. Chốt schema, cutoff/horizon, nguồn và quyền trong manifest; không suy nhãn từ output model. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-AI-02-RQ-02 | Fine-tune model sinh cấu trúc vấn đề–điều kiện–cách xử lý–giới hạn; kiểm tra groundedness và ẩn dữ liệu riêng. Phải nộp train code, objective/loss, cấu hình, seed, artifact checksum và checkpoint/adapter thay đổi. Đây là phương án kỹ thuật ERP.Core, không khẳng định vendor dùng đúng kiến trúc này. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-AI-02-RQ-03 | Sàn: 500 cặp có nguồn được review; 100 input test, ≥20% ca thiếu/mâu thuẫn nguồn. Group theo tài liệu/case/thread/record gốc và biến thể; giữ test riêng có human rubric, source spans và input no-answer; không dùng model ngoài làm judge. Áp dụng DATA-01..04; nếu chưa có dữ liệu đủ phải dừng G0, không dựng test ngẫu nhiên để đạt số lượng. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-AI-02-RQ-04 | Bài nháp, citations, redaction report và cảnh báo thiếu bước đã xác nhận. Output có input_snapshot, cutoff, model_version, source/schema version, confidence/uncertainty phù hợp và trạng thái abstained khi không đủ căn cứ. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-AI-02-RQ-05 | Case có PII; giải pháp thử thất bại; tài liệu hết hiệu lực; nhiều khách chung thread; nguyên nhân chưa xác định. Phải có dữ liệu và kết quả mong đợi cho từng nhóm; ngoài happy path phải xử lý ít nhất hai điều kiện khó cùng xuất hiện, không chỉ test từng lỗi đơn lẻ. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-AI-02-RQ-06 | Hai baseline tối thiểu: Extractive summary/template và model nền chưa fine-tune. Cùng split/input/candidate pool; ít nhất hai ablation theo EXP-03. Nếu baseline liệt kê một họ rule/model, phải triển khai thêm đối chứng thống kê hoặc backbone đóng băng để đủ hai. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-AI-02-RQ-07 | Nhóm metric **Grounded generation**, ngưỡng tại mục 5 chuẩn AI: nộp metric chính/phụ, CI/slices, calibration/coverage nếu có. Cải thiện so baseline mạnh nhất đã khóa; không tự hạ ngưỡng sau khi mở test. Ngưỡng là yêu cầu đề bài, chưa phải kết quả đo. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-AI-02-RQ-08 | KNW-MF-01/02: tạo bản nháp để biên tập, không tự công bố hay vượt quyền nguồn. Giữ trạng thái đề nghị và chứng từ gốc riêng; áp dụng kết quả phải qua quyền, version check, validator và xác nhận con người. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-AI-02-RQ-09 | Train/infer/evaluate bằng model nhóm tự vận hành; không dùng API ngoài để thay phần học. Job có idempotency, retry/timeout/failed state, model registry/checksum; stale source/ACL làm kết quả hết hiệu lực. Áp dụng SYS-01..04 và LOCAL-01..03 khi xử lý qua Module AI. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-AI-02-RQ-10 | Ít nhất 30 ca tích hợp theo SYS-05, ≥20 lỗi model được phân tích, dữ liệu test độc lập và chạy lại được từ checkout sạch; demo chấp nhận/từ chối và model down. Ánh xạ KNW-FR-07 → KNW-MF-07 → KNW-AC-07 trong test matrix; thiếu artifact hoặc một gate G0..G4 thì chưa đạt. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-FR-01 | [Odoo 18: Knowledge](https://www.odoo.com/documentation/18.0/applications/productivity/knowledge.html) / Dùng làm căn cứ đối tượng/thao tác liên quan; RQ-CORE-01 bên dưới là hợp đồng hiện thực ERP.Core. Chi tiết policy chưa được nguồn chứng minh phải chốt trước code. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-FR-02 | [Odoo 18: Knowledge](https://www.odoo.com/documentation/18.0/applications/productivity/knowledge.html) / Dùng làm căn cứ đối tượng/thao tác liên quan; RQ-CORE-02 bên dưới là hợp đồng hiện thực ERP.Core. Chi tiết policy chưa được nguồn chứng minh phải chốt trước code. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-FR-03 | [Odoo 18: Knowledge](https://www.odoo.com/documentation/18.0/applications/productivity/knowledge.html) / Dùng làm căn cứ đối tượng/thao tác liên quan; RQ-CORE-03 bên dưới là hợp đồng hiện thực ERP.Core. Chi tiết policy chưa được nguồn chứng minh phải chốt trước code. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-FR-04 | [Odoo 18: Knowledge](https://www.odoo.com/documentation/18.0/applications/productivity/knowledge.html) / Dùng làm căn cứ đối tượng/thao tác liên quan; RQ-CORE-04 bên dưới là hợp đồng hiện thực ERP.Core. Chi tiết policy chưa được nguồn chứng minh phải chốt trước code. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-FR-05 | [Odoo 18: Knowledge](https://www.odoo.com/documentation/18.0/applications/productivity/knowledge.html) / Dùng làm căn cứ đối tượng/thao tác liên quan; RQ-CORE-05 bên dưới là hợp đồng hiện thực ERP.Core. Chi tiết policy chưa được nguồn chứng minh phải chốt trước code. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-FR-06 | Hệ thống phải hỗ trợ tìm tri thức theo câu hỏi có phiên bản và quyền bằng model sinh viên tự huấn luyện, có nguồn, đánh giá và kiểm tra quyền theo mục 13. / KNW-MF-06 | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-FR-07 | Hệ thống phải hỗ trợ tạo đề xuất bài tri thức từ hồ sơ đã giải quyết bằng model sinh viên tự huấn luyện, có nguồn, đánh giá và kiểm tra quyền theo mục 13. / KNW-MF-07 | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-MF-01 | Soạn bài tri thức có cấu trúc | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-MF-02 | Rà soát và duyệt công bố bài | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-MF-03 | Tìm và đọc tri thức nội bộ | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-MF-04 | Cập nhật và đối chiếu phiên bản bài | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-MF-05 | Liên kết, phân loại và lưu trữ tri thức | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-MF-06 | Tìm tri thức theo câu hỏi có phiên bản và quyền | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-MF-07 | Tạo đề xuất bài tri thức từ hồ sơ đã giải quyết | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-RQ-CORE-01 | Article tree, title/body, editor, source links và draft version. / Cấm cycle, sanitize rich text, lưu draft không lộ cho người chỉ đọc bài công bố. / Bài do AI đề nghị giữ draft và source spans; link nguồn không quyền phải được kiểm tra. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-RQ-CORE-02 | Reviewer, draft snapshot, publication scope và policy approval. / Odoo chứng minh soạn/chia sẻ, tuyến duyệt nhiều cấp là policy ERP.Core cần xác nhận. / Draft sửa sau khi reviewer mở phải phát hiện version conflict, không publish bản chưa review. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-RQ-CORE-03 | Query, published articles, locale, version và ACL. / Lọc quyền/hiệu lực trước retrieval/rerank, không chỉ lọc kết quả UI. / Bài private không lộ qua snippet, score hoặc gợi ý tiêu đề. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-RQ-CORE-04 | Article version history, content diff, author và restore target. / Restore tạo revision mới, không xóa lịch sử hoặc hồi sinh quyền đã thu hồi. / Khôi phục text cũ không khôi phục share cũ; citation vẫn trỏ đúng version gốc. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+| KNW-RQ-CORE-05 | Related article links, taxonomy, archive status và inbound references. / Liên kết giữ nguồn và quyền; bài archive phải có trạng thái ở mọi chỗ tham chiếu. / Link tới bài archive hoặc mất quyền hiển thị unavailable, không tự trích nội dung cũ. | Trâm Nguyễn | REQUIREMENTS.md | Documented |
+
+## Yêu cầu chung
+
+| ID nội bộ | Nội dung | Owner | Nguồn |
+|---|---|---|---|
+| NFR-01 | Toàn vẹn, chống trùng và đồng thời | Trâm Nguyễn | §8 |
+| NFR-02 | Theo dõi tác vụ dài | Trâm Nguyễn | §8 |
+| NFR-03 | Truy vết và dễ sử dụng | Trâm Nguyễn | §8 |
+| NFR-04 | Mục tiêu hiệu năng đề xuất cần chốt | Trâm Nguyễn | §8 |
+| INT-01 | Documents liên kết file đúng phiên bản | Trâm Nguyễn | §7 |
+| INT-02 | AI nhận bài công bố và cập nhật | Trâm Nguyễn | §7 |
+| INT-03 | Helpdesk / Discuss tham chiếu bài | Trâm Nguyễn | §7 |
+| G0-01 | Chốt duyệt, taxonomy, công bố và lưu trữ | Trâm Nguyễn | §9,11 |
+| G0-02 | Xác minh dữ liệu và ngưỡng AI | Trâm Nguyễn | §13 |
+
