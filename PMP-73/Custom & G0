@@ -1,0 +1,25 @@
+# PMP-73 — ADR-001 & G0 Decision Log
+
+## ADR-001 — Knowledge native hay custom
+Trạng thái Proposed. Người phê duyệt dự kiến Trâm Nguyễn. Chưa có xác nhận thực tế.
+
+Bối cảnh và bằng chứng xem PMP-36-evidence.md. knowledge uninstallable trên odoo_lab, không có model Knowledge trong metadata đã truy vấn.
+
+Đề xuất xây erp.knowledge.article trong erp_knowledge_student, dùng base và mail. Bổ sung workflow, version, taxonomy và hai chức năng AI tự huấn luyện. Xem xét lại native nếu có module được xác minh.
+
+Sau phê duyệt thực tế, ghi người duyệt, thời gian và chuyển Accepted. Nếu ADR mới thay thế quyết định đã chấp nhận, chuyển Superseded và liên kết ADR mới.
+
+## Decision Log
+
+| ID | Vấn đề | Owner | Hạn đề xuất | Trạng thái |
+|---|---|---|---|---|
+| DEC-01 | Phê duyệt custom | Trâm Nguyễn | Trước chốt G0 | Pending |
+| DEC-02 | Vai trò, company và phạm vi công bố | Trâm Nguyễn | Trước chốt G0 | Pending |
+| DEC-03 | Quy trình duyệt và taxonomy | Trâm Nguyễn | Trước chốt G0 | Pending |
+| DEC-04 | Nguồn và quy mô dữ liệu AI | Trâm Nguyễn | Trước chốt G0 | Pending |
+| DEC-05 | Đối chiếu chính sách tài liệu thiết kế | Trâm Nguyễn | Trước chốt G0 | Pending |
+
+Dùng một bộ chính sách được duyệt làm nguồn chuẩn. Các tài liệu khác liên kết về quyết định này. Điền ngày cụ thể khi chốt lịch.
+
+## G0
+Chưa chấp nhận. Cần phê duyệt ADR, chính sách nghiệp vụ và xác minh dữ liệu AI.
