@@ -21,7 +21,6 @@ Nhóm xây dựng phân hệ Knowledge trong Odoo để quản lý bài tri th�
 ### 2.1. Nguyên tắc kiến trúc
 
 1. **Odoo là hệ thống quản lý nghiệp vụ chính:** bài viết, quyền, workflow, phiên bản, đề xuất AI, trạng thái và audit được quản lý tại Odoo.
-2. **Ưu tiên mở rộng Knowledge native:** không tự tạo một kho bài viết song song nếu model native phù hợp và được phép sử dụng.
 3. **Không đoán kỹ thuật:** model, field, selection value, method, view/action XML ID và security phải được kiểm tra trên đúng Odoo 19 đang chạy.
 4. **Bảo mật tại server:** ẩn nút trên giao diện không thay thế ACL, record rule và kiểm tra quyền trong method/API.
 5. **AI không tự công bố:** AI chỉ trả kết quả/đề xuất; người dùng có quyền phải kiểm tra và đưa nội dung qua workflow duyệt thông thường.
