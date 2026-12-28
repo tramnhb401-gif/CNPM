@@ -32,11 +32,11 @@ Nhóm xây dựng phân hệ Knowledge trong Odoo để quản lý bài tri th�
 
 | Hạng mục | Phương án thống nhất | Quy tắc áp dụng |
 |---|---|---|
-| Nền tảng Knowledge | **Mở rộng Knowledge native** | Kiểm tra app/model thực tế tại G0. Chỉ fallback sang model bài riêng nếu native không có/không được phép dùng/không đáp ứng; phải ghi ADR trước khi đổi. |
+| Nền tảng Knowledge | **ADR-001 chọn Custom** | Theo ADR-001, sử dụng `erp_knowledge_student`<br>với model dự kiến `erp.knowledge.article` trên Odoo 19.<br>Knowledge native chưa khả dụng trong môi trường đã kiểm tra => chọn phương án custom |
 | Workflow | **One-step Approval** | `Draft → Pending Review → Published`; Reviewer duyệt/công bố hoặc trả về Draft kèm lý do. |
 | Taxonomy | **Topic + Tag** | Topic phân cấp; Tag là từ khóa phẳng. Không tạo Category riêng trong MVP. |
-| Quyền bài viết | **Owner + Group** | Owner quản lý bản nháp của mình; Group xác định đối tượng được đọc. **Không thêm Company vào phạm vi MVP** nếu chưa có Change Request/decision mới. |
-| Hạ tầng AI | **AI Service nội bộ** | Odoo gọi HTTP tới dịch vụ AI chạy local/LAN; không dùng API AI cloud bên thứ ba thay phần model nhóm phải tự huấn luyện. |
+| Quyền bài viết | **Owner + Group + Company** | 	Có vai trò Reader, Author, Reviewer, Knowledge Admin |
+| Hạ tầng AI | **AI Service nội bộ** | Odoo → Queue → AI Service |
 | AI output | **Proposal/Draft** | Không có luồng AI tự publish. Người dùng xác nhận và bài vẫn đi qua review workflow. |
 
 **Lưu ý về quyết định Knowledge native:** G0 phải kiểm tra app/edition/quyền sử dụng. Nếu không thể dùng native, Leader lập/cập nhật ADR và nhóm mới chuyển sang model bài riêng `erp.knowledge.article`. Không tự ý tạo model song song trước quyết định này.
@@ -53,7 +53,15 @@ Nhóm xây dựng phân hệ Knowledge trong Odoo để quản lý bài tri th�
 | Hệ điều hành | Windows 10/11 (WSL 2), macOS |
 | Công cụ | Docker Desktop, Git, VS Code |
 | Odoo URL | `http://localhost:8069` |
-| Addons path của nhóm | `custom_addons/` |
+| Biến cấu hình port | `ODOO_HTTP_PORT` |
+| Database local của Leader | Leo |
+| Docker project local | odoo-lab-correct |
+
+Custom addon:
+custom_addons/erp_knowledge_student
+
+Container availability:
+Confirmed
 
 Không commit `.env`, `config/odoo.conf`, database dump, filestore, token, mật khẩu, dataset nhạy cảm, model checkpoint lớn hoặc file log có dữ liệu cá nhân. Dùng `.env.example` và tài liệu hướng dẫn để chia sẻ cấu hình mẫu.
 
@@ -154,6 +162,8 @@ Mọi người có thể tạo file rỗng cho các thư mục không phải c�
 
 Không coi tên model dự kiến là tên kỹ thuật đã xác nhận. Tên model, field, method và XML ID phải lấy từ Developer Mode/source của đúng bản cài.
 
+=>>**kết luận áp dụng thực tế là Custom**
+
 ### 5.2. Các model khái niệm của đồ án
 
 Bảng dưới đây là **logical design**, không phải tuyên bố rằng các model đã tồn tại hoặc đã được tạo trong addon.
@@ -189,11 +199,11 @@ G0 là bước xác minh nền tảng và chốt policy. Không được bỏ qu
 
 | ID | Nội dung cần xác minh/chốt | Quyết định hiện tại | Bằng chứng/đầu ra |
 |---|---|---|---|
-| G0-01 | Odoo version/edition, module Knowledge có sẵn và quyền sử dụng | Odoo 19 Community là baseline; app Knowledge phải kiểm tra thực tế | Screenshot/version, module list |
-| G0-02 | Native model, field, state, action, XML ID, ACL, record rules | Ưu tiên native; technical name đang chờ xác minh | `native-model-inventory.md` |
+| G0-01 | Odoo version/edition và Knowledge | Đã kiểm tra Odoo 19 Community; knowledge = uninstallable trong DB Leo. Chọn Custom theo ADR-001 | docs/G0/PMP-36-evidence.md |
+| G0-02 | Technical names | base và mail đã xác minh; model và XML ID custom chờ triển khai | docs/02_design/native-model-inventory.md |
 | G0-03 | Role và workflow | One-step Approval | `role-permission-matrix.md`, `workflow-and-states.md` |
 | G0-04 | Taxonomy | Topic + Tag | `taxonomy-design.md` |
-| G0-05 | Quyền bài viết/file | Owner + Group; không Company trong MVP | `access-control-matrix.md` |
+| G0-05 | Quyền bài viết/file | Owner + Group + Company | docs/02_design/access-control-matrix.md |
 | G0-06 | Nguồn dữ liệu AI-02 | Chỉ case/ticket đã giải quyết, có xác nhận và được phép sử dụng; nguồn thực tế còn phải xác minh | Dataset/source manifest, quyền và redaction |
 | G0-07 | Dataset AI-01 | Query–article/chunk relevance có nhãn người đánh giá và no-answer | Dataset card, split plan |
 | G0-08 | Hạ tầng AI | AI service nội bộ qua HTTP | `ai-infrastructure-design.md` |
@@ -210,8 +220,6 @@ Sử dụng thống nhất:
 - `Blocked`: không thể tiếp tục do thiếu quyền, dữ liệu, môi trường hoặc quyết định.
 - `Implemented`: đã code nhưng chưa nghiệm thu.
 - `Done`: AC đạt, test có bằng chứng và reviewer chấp nhận.
-
-G0 chỉ được đánh dấu `Passed` khi các quyết định ảnh hưởng kiến trúc đã được xác nhận. Mục còn Pending phải có owner và deadline.
 
 ### 6.3. Cách xác minh native Odoo
 
@@ -270,6 +278,30 @@ MVP không tách Publisher thành role độc lập. Reviewer là vai trò duy�
 - AI proposal không phải Article Published và không bỏ qua workflow.
 - Archive là hành động riêng có quyền; restore phải theo policy và không tự khôi phục quyền chia sẻ đã bị thu hồi.
 
+Workflow — Đang khá thống nhất
+ One-step Approval
+- Draft → Pending Review → Published → Archived.
+
+Rules:
+- Author tạo và gửi bài.
+- Reviewer duyệt hoặc trả lại kèm lý do.
+- Author không tự duyệt bài của mình.
+- Chỉ công bố đúng phiên bản đã được duyệt.
+- Sửa bài đã công bố tạo revision mới.
+- AI chỉ tạo Proposal/Draft.
+
+Return:
+Pending Review → Draft, kèm lý do.
+
+Version:
+Bài đã công bố muốn chỉnh sửa phải tạo revision mới
+và được duyệt lại.
+
+AI:
+Chỉ tạo Proposal/Draft.
+Approved by: Trâm
+Approval date: 27/12/2026
+
 ### 7.4. State kỹ thuật
 
 Các nhãn khái niệm ở trên là policy của nhóm. Nếu model native có state khác, phải lập mapping trong design; không tự ghi đè state native khi chưa đánh giá tác động. Chỉ bổ sung field/state custom khi cần và đã được duyệt.
@@ -301,38 +333,141 @@ annual-leave, leave-request, employee
 ```
 
 Không tạo Category riêng trong MVP vì top-level Topic đã đóng vai trò nhóm chủ đề. Topic/Tag độc lập với workflow state.
+ 
+D. Topic và Tag — Cơ bản khớp
+| Taxonomy | Topic + Tag |
+| Topic | Tối đa 3 cấp, mỗi bài có 1 Primary Topic, Topic đã dùng được lưu trữ khi ngừng sử dụng. |
+| Tag | Nhiều từ khóa phẳng cho mỗi bài |
+| Category | Không tạo riêng trong MVP |
+| Archive | Giữ liên kết lịch sử |
+
 
 ---
 
-## 9. Phân quyền — Owner + Group
+## 9. Phân quyền — Owner + Group + Company
+ Phần thay đổi quan trọng nhất
+
+Article company: Một company cho mỗi bài
+Default owner: Author
+Cross-company sharing: Ngoài phạm vi MVP
+Decision: Owner + Group + Company
+- Owner: Người chịu trách nhiệm nội dung bài.
+- Default Owner: Author.
+- Group: Reader, Author, Reviewer, Knowledge Admin.
+- Company: Mỗi bài thuộc một company.
+- Chia sẻ liên company cần quyết định riêng.
+Reason:
+Đặc tả Knowledge yêu cầu kiểm chứng phạm vi
+dữ liệu trên hai company.
+
+Article ownership:
+Mỗi bài thuộc một company.
+
+Cross-company sharing:
+Ngoài phạm vi MVP, trừ khi được duyệt riêng.
 
 ### 9.1. Phạm vi
 
-- **Owner:** người tạo/người chịu trách nhiệm bài viết. Owner được sửa Draft của mình theo policy; không được tự duyệt bài của mình.
-- **Group:** nhóm người dùng được phép đọc bài, ví dụ HR, Accounting, Technical.
-- **Company:** không đưa vào policy MVP đã chốt. Nếu sau này cần multi-company restriction, phải tạo Change Request và cập nhật ma trận quyền/ADR.
+- **Owner:** Người chịu trách nhiệm nội dung bài tri thức.
+  Mặc định là Author tạo bài.
+  Owner được chỉnh sửa bản nháp của mình theo workflow.
+  Owner không tự duyệt hoặc công bố bài do mình soạn.
 
-### 9.2. Nguyên tắc bảo mật
+- **Group:** Nhóm vai trò và nhóm người dùng được phép
+  tiếp cận bài tri thức theo phạm vi đã được giao.
 
-1. Quyền được kiểm tra ở server bằng ACL, record rules và business method.
-2. Quyền đọc Article không mặc nhiên cấp quyền đọc mọi attachment/source file.
-3. Link đến bài khác không cấp quyền cho người đọc bài nguồn.
-4. Search, snippet, export, RPC, direct URL, attachment download và AI retrieval phải tuân cùng policy.
-5. Worker phải kiểm tra lại quyền và version nguồn trước khi xử lý/trả kết quả; không tin quyền tại thời điểm job được tạo.
-6. Không dùng `sudo()` để né AccessError toàn luồng. Nếu bắt buộc dùng, giới hạn phạm vi và giải thích lý do trong code review.
-7. Không trả title/snippet/score của bài private cho người không có quyền.
+- **Company:** Mỗi bài tri thức thuộc một company.
+  Người dùng chỉ được làm việc với bài thuộc company
+  mà mình được phép sử dụng.
 
-### 9.3. Test quyền bắt buộc
+- **Cross-company:** Chia sẻ bài giữa các company nằm
+  ngoài phạm vi MVP. Nếu phát sinh nhu cầu, Leader
+  ghi Change Request và cập nhật quyết định liên quan.
 
-- Reader không mở được Draft qua menu và URL trực tiếp.
-- Author không publish được bài của mình.
-- User ngoài Group không đọc được bài private.
-- User mất quyền không tải được attachment.
-- Export/RPC không trả record trái quyền.
-- Bài A có link tới bài B private không làm lộ nội dung B.
-- AI retrieval không trả bài ngoài quyền; job đang chờ phải kiểm tra lại quyền khi chạy.
+### 9.2. Vai trò
+
+| Role | Trách nhiệm |
+|---|---|
+| Reader | Đọc bài Published trong phạm vi được phép |
+| Author | Tạo, sửa Draft của mình và gửi duyệt |
+| Reviewer | Duyệt hoặc trả bài trong phạm vi được giao |
+| Knowledge Admin | Quản lý cấu hình Knowledge, Topic, Tag và lưu trữ theo chính sách |
+
+Một người có thể có nhiều vai trò.
+
+Dù có vai trò Reviewer, người dùng vẫn không được tự
+duyệt bài do mình soạn.
+
+MVP sử dụng một cấp duyệt. Reviewer thực hiện việc
+duyệt và công bố bài.
+
+### 9.3. Nguyên tắc sử dụng bài tri thức
+
+- Quyền sử dụng bài được xác định theo Owner,
+  Group và Company.
+- Bài Draft chỉ dành cho người có trách nhiệm
+  trong quá trình biên soạn và duyệt.
+- Reader chỉ đọc bài Published trong phạm vi
+  được phép.
+- Reviewer chỉ duyệt phiên bản đã được gửi duyệt.
+- Khi nội dung đã Published cần thay đổi,
+  Author tạo revision mới và gửi duyệt lại.
+- Bài đã Archived được giữ lịch sử và không còn
+  xuất hiện trong danh sách bài đang sử dụng.
+- Liên kết tới bài hoặc tệp khác không tự cấp thêm
+  quyền sử dụng bài hoặc tệp đó.
+- Kết quả tìm kiếm và kết quả AI phải tuân theo
+  cùng phạm vi sử dụng bài.
+- AI chỉ tạo Proposal hoặc Draft.
+  Việc công bố vẫn do người có trách nhiệm thực hiện.
+- Khi phạm vi sử dụng hoặc phiên bản nguồn thay đổi,
+  kết quả AI đang chờ phải được xem xét lại
+  trước khi chấp nhận.
+
+### 9.4. Tình huống nghiệm thu nghiệp vụ
+
+| ID | Tình huống | Kết quả mong đợi |
+|---|---|---|
+| AC-01 | Author tạo bài | Bài ở trạng thái Draft, có Owner và Company |
+| AC-02 | Owner sửa Draft của mình | Cho phép theo workflow |
+| AC-03 | Author gửi duyệt | Bài chuyển Pending Review |
+| AC-04 | Author tự duyệt bài của mình | Không cho phép |
+| AC-05 | Reviewer duyệt bài được giao | Published đúng phiên bản đã duyệt |
+| AC-06 | Reviewer trả bài | Bài về Draft và có lý do |
+| AC-07 | Reader đọc bài Draft | Không hiển thị bài |
+| AC-08 | Người dùng ngoài Group được phép đọc | Không hiển thị bài riêng |
+| AC-09 | Người dùng chỉ thuộc Company B xem bài của Company A | Không hiển thị bài |
+| AC-10 | Bài liên kết tới bài khác | Quyền của từng bài được xác định riêng |
+| AC-11 | Người dùng mất quyền sử dụng nguồn | Nguồn không còn được cung cấp cho người dùng |
+| AC-12 | AI đề xuất từ nguồn đã thay đổi | Kết quả cần được kiểm tra lại |
+| AC-13 | AI tạo bài từ case đã giải quyết | Tạo Proposal hoặc Draft, chờ người duyệt |
+| AC-14 | Khôi phục phiên bản cũ | Tạo revision mới và giữ lịch sử |
+
+### 9.5. Quyết định G0-05
+
+Decision: Owner + Group + Company
+
+- Mỗi bài có một Owner.
+- Owner mặc định là Author.
+- Mỗi bài thuộc một Company.
+- Group xác định phạm vi sử dụng bài.
+- Không tự duyệt bài của mình.
+- Chia sẻ liên company ngoài phạm vi MVP.
+
+Reason:
+Đáp ứng yêu cầu quản lý bài theo người chịu trách nhiệm,
+vai trò và đơn vị trong đặc tả Knowledge.
+
+Evidence:
+- docs/02_design/access-control-matrix.md
+- docs/02_design/role-permission-matrix.md
+- docs/02_design/workflow-and-states.md
+- Knowledge/REQUIREMENTS.md
 
 ---
+Status: Confirmed
+Approved by: Trâm
+Approval date: 27/12/2026
 
 ## 10. AI — AI Service nội bộ
 
@@ -392,6 +527,55 @@ Yêu cầu train, dataset, split, baseline, ablation, metric và nghiệm thu ch
 - Không đưa dữ liệu cá nhân/secret vào dataset nếu chưa có quyền và redaction.
 - Không dùng mock để báo cáo tích hợp E2E.
 
+---
+## 10.5. AI Service — Chưa chốt queue
+### AI Service và xử lý tác vụ
+
+| Hạng mục | Quyết định | Trạng thái |
+|---|---|---|
+| AI Service | Chạy nội bộ Local/LAN | Confirmed |
+| Queue | Tác vụ dài xử lý nền bằng background job | Confirmed |
+| Queue framework | Chọn sau khi xác minh khả năng tương thích Odoo 19 | Pending_verify |
+| AI-01 Dataset | Câu hỏi và bài tri thức có nhãn relevance | PENDING_VERIFY |
+| AI-02 Dataset | Hồ sơ đã giải quyết và bài tri thức được duyệt | PENDING_VERIFY |
+| AI Output | Proposal/Draft, cần người dùng xem xét | Confirmed |
+| AI Failure | Knowledge core tiếp tục hoạt động khi AI lỗi | Confirmed |
+
+### Quy tắc dữ liệu AI
+
+- KNW-AI-01 cần tối thiểu 500 contexts, 2.000 candidates,
+  5.000 cặp có nhãn và 100 contexts test.
+- KNW-AI-02 cần tối thiểu 500 cặp có nguồn được review
+  và 100 input test.
+- Chỉ sử dụng dữ liệu có nguồn và quyền sử dụng rõ ràng.
+- Dữ liệu phải được chia theo nguồn gốc để tránh trùng
+  giữa train và test.
+- Chưa có bằng chứng đủ số lượng thì giữ PENDING_VERIFY.
+- Người phụ trách AI cập nhật dataset card và manifest
+  trong docs/02_design/.
+### DEC-01 — Knowledge Native hay Custom
+
+Decision: Custom Knowledge
+
+Status: Accepted
+
+Approved by: Trâm
+
+Approval date: 27/12/2026
+
+Reason:
+- knowledge = uninstallable trong DB Leo.
+- Không tìm thấy model chứa knowledge trong ir_model.
+- Add-on Knowledge chưa xuất hiện trong container.
+
+Implementation:
+- Add-on: erp_knowledge_student
+- Proposed model: erp.knowledge.article
+- Dependencies: base, mail
+
+Evidence:
+- docs/G0/PMP-36-evidence.md
+- docs/decisions/ADR-001-knowledge-native-or-custom.md
 ---
 
 ## 11. Versioning, snapshot, link và audit
@@ -463,7 +647,27 @@ Truy cập `http://localhost:8069`.
 
 ### 13.3. Addons path
 
-Đảm bảo `custom_addons` đã được mount vào container và có trong `addons_path` của cấu hình Odoo. Không tự ý đổi tên service/container; kiểm tra tên service thực tế trong `compose.yaml`.
+### Add-ons path
+
+| Thành phần | Quy ước |
+|---|---|
+| Add-on Knowledge | `erp_knowledge_student` |
+| Thư mục source | `custom_addons/erp_knowledge_student/` |
+| Đường dẫn trong container | `/mnt/extra-addons/erp_knowledge_student/` |
+| Trạng thái source trong container | Confirmed |
+| Dependencies | `base`, `mail` |
+
+Compose hiện mount `./addons` vào `/mnt/extra-addons`.
+
+Khi triển khai Knowledge, nhóm cần cập nhật cấu hình
+Compose để Odoo nhận `custom_addons`.
+
+Sau khi cập nhật, xác minh module xuất hiện trong
+container và được Odoo nhận diện trước khi đánh dấu
+Verified.
+
+Các addon `lab_equipment` và `lab_sale_extension`
+là addon lab hiện có.
 
 ### 13.4. Cài/nâng cấp addon
 
@@ -573,31 +777,3 @@ Nếu hai tài liệu mâu thuẫn:
 4. Cập nhật README cùng các tài liệu liên quan.
 5. Sau đó mới tiếp tục phần code bị ảnh hưởng.
 
----
-
-## 17. Những điểm không được hiểu nhầm
-
-- README là baseline thống nhất, không phải bằng chứng mọi tính năng đã code hoặc đã cài.
-- “Mở rộng Knowledge native” là lựa chọn ưu tiên có điều kiện; Odoo 19 Community image phải được kiểm tra tại G0.
-- `erp.knowledge.article`, `erp.knowledge.version`, `erp.knowledge.ai.proposal`, `erp.knowledge.ai.run` là tên dự kiến/logical design; chỉ tên nào được xác minh và duyệt mới được dùng trong code.
-- `base, mail` là dependency baseline; không tự thêm module không có trong môi trường.
-- Owner + Group là policy MVP; không tự thêm Company.
-- Workflow chỉ có một cấp duyệt; không tự tách Publisher hoặc thêm trạng thái.
-- Topic + Tag là taxonomy MVP; không tự tạo Category riêng.
-- AI chạy qua service nội bộ; không đồng nghĩa bắt buộc phải có queue framework cụ thể. Cơ chế đồng bộ/bất đồng bộ được quyết định theo thời gian inference và thiết kế job.
-- AI chỉ đề xuất; con người chịu trách nhiệm kiểm tra và công bố.
-- Mock không được báo cáo là tích hợp E2E.
-
----
-
-## 18. Cách đề xuất thay đổi README
-
-Mọi thay đổi kiến trúc hoặc policy phải có:
-- Jira issue/Change Request;
-- mô tả vấn đề và lý do;
-- phương án hiện tại và phương án đề xuất;
-- ảnh hưởng đến model, data, security, API, test, deadline;
-- người quyết định;
-- ngày hiệu lực và tài liệu cần cập nhật.
-
-**Leader chịu trách nhiệm duy trì README này làm nguồn thống nhất của nhóm.** Mỗi thành viên có trách nhiệm đọc phiên bản mới nhất trước khi bắt đầu hoặc tiếp tục task liên quan.
