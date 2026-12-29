@@ -1,6 +1,6 @@
 # ĐẶC TẢ PHÂN HỆ — MF-02: RÀ SOÁT VÀ DUYỆT CÔNG BỐ BÀI TRI THỨC (PMP-156)
 
-* **Mã Jira:** PMP-156 (điền mã task và subtask theo Jira của nhóm)
+* **Mã Jira:** PMP-156 
 * **Đường dẫn nộp trên GitHub (CNPM):** docs/01_requirements/MF-02_Review_Publish_Spec.md
 * **Mã truy vết:** KNW-FR-02 → KNW-MF-02 → KNW-RQ-CORE-02 → KNW-AC-02
 * **Căn cứ:** ADR-001 (Custom erp_knowledge_student, depends: ['base', 'mail']), G0_odoo19.md (G0-01..G0-05, G0-09, G0-10), README.md (mục 7, 9, 11), Knowledge/REQUIREMENTS.md, MF-01.
@@ -97,8 +97,7 @@ Tác giả được sửa, nhưng phiên bản đang chờ chuyển superseded, 
 ## 3. Sơ đồ thiết kế
 
 ### 3.1. Use Case Diagram
-
-mermaid
+```mermaid
 flowchart LR
     Author(["Tác giả (Author)"])
     Reviewer(["Người duyệt (Reviewer)"])
@@ -117,7 +116,7 @@ flowchart LR
     Reviewer --- UC9
     Reviewer --- UC10
     Reviewer --- UC11
-
+```
 
 | Mã UC | Tên | Actor | Tiền điều kiện | Mô tả ngắn | Hậu điều kiện |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -129,7 +128,7 @@ flowchart LR
 
 ### 3.2. Sơ đồ luồng màn hình
 
-mermaid
+```mermaid
 flowchart LR
     Menu["Phân hệ Knowledge"] --> Mine["Bài của tôi"]
     Menu --> Queue["Chờ tôi duyệt"]
@@ -140,11 +139,11 @@ flowchart LR
     Review --> Return["Hộp thoại Trả về (bắt buộc lý do)"]
     Draft --> History["Tab Lịch sử duyệt"]
     Review --> History
-
+```
 
 ### 3.3. Activity Diagram có phân làn
 
-mermaid
+```mermaid
 flowchart TD
     subgraph L_Author["Làn: Tác giả"]
         A1(["Bắt đầu"]) --> A2["Bấm Gửi duyệt"]
@@ -183,11 +182,11 @@ flowchart TD
     S4 -- "Không" --> S6
     S4 -- "Có" --> S5
     S5 --> S8
-
+```
 
 ### 3.4. Sơ đồ trạng thái
 
-mermaid
+```mermaid
 stateDiagram-v2
     [*] --> Draft
     Draft --> PendingReview: Author gửi duyệt
@@ -195,7 +194,7 @@ stateDiagram-v2
     PendingReview --> Draft: Reviewer trả về kèm lý do
     PendingReview --> Draft: Author sửa sau gửi
     Published --> Archived: MF-05
-
+```
 
 ---
 
@@ -247,7 +246,7 @@ Trong MVP một cấp duyệt, Review Decision được lưu ngay trên Version,
 
 ### 6.2. Logic (ERD)
 
-mermaid
+```mermaid
 erDiagram
     ARTICLE ||--o{ VERSION : "có các phiên bản"
     ARTICLE |o--o| VERSION : "current_version_id"
@@ -255,7 +254,7 @@ erDiagram
     USER |o--o{ VERSION : "quyết định (reviewer_id)"
     COMPANY ||--o{ ARTICLE : "sở hữu"
     ARTICLE }o--o{ GROUP : "nhóm được đọc"
-
+```
 
 ### 6.3. Physical — erp.knowledge.version
 
