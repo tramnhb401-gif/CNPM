@@ -31,14 +31,14 @@ Nhóm xây dựng phân hệ Knowledge trong Odoo để quản lý bài tri th�
 
 | Hạng mục | Phương án thống nhất | Quy tắc áp dụng |
 |---|---|---|
-| Nền tảng Knowledge | **ADR-001 chọn Custom** | Theo ADR-001, sử dụng `erp_knowledge_student`<br>với model dự kiến `erp.knowledge.article` trên Odoo 19.<br>Knowledge native chưa khả dụng trong môi trường đã kiểm tra => chọn phương án custom |
-| Workflow | **One-step Approval** | `Draft → Pending Review → Published`; Reviewer duyệt/công bố hoặc trả về Draft kèm lý do. |
+| Nền tảng Knowledge | **ADR-001 chọn Custom** | Theo ADR-001, sử dụng erp_knowledge_student<br>với model dự kiến erp.knowledge.article trên Odoo 19.<br>Knowledge native chưa khả dụng trong môi trường đã kiểm tra => chọn phương án custom |
+| Workflow | **One-step Approval** | Draft → Pending Review → Published; Reviewer duyệt/công bố hoặc trả về Draft kèm lý do. |
 | Taxonomy | **Topic + Tag** | Topic phân cấp; Tag là từ khóa phẳng. Không tạo Category riêng trong MVP. |
 | Quyền bài viết | **Owner + Group + Company** | 	Có vai trò Reader, Author, Reviewer, Knowledge Admin |
 | Hạ tầng AI | **AI Service nội bộ** | Odoo → Queue → AI Service |
 | AI output | **Proposal/Draft** | Không có luồng AI tự publish. Người dùng xác nhận và bài vẫn đi qua review workflow. |
 
-**Lưu ý về quyết định Knowledge native:** G0 phải kiểm tra app/edition/quyền sử dụng. Nếu không thể dùng native, Leader lập/cập nhật ADR và nhóm mới chuyển sang model bài riêng `erp.knowledge.article`. Không tự ý tạo model song song trước quyết định này.
+**Lưu ý về quyết định Knowledge native:** G0 phải kiểm tra app/edition/quyền sử dụng. Nếu không thể dùng native, Leader lập/cập nhật ADR và nhóm mới chuyển sang model bài riêng erp.knowledge.article. Không tự ý tạo model song song trước quyết định này.
 
 ---
 
@@ -46,13 +46,13 @@ Nhóm xây dựng phân hệ Knowledge trong Odoo để quản lý bài tri th�
 
 | Thành phần | Baseline |
 |---|---|
-| Odoo | 19.0 Community (`odoo:19.0`) |
-| Database | PostgreSQL 15 (`postgres:15`) |
+| Odoo | 19.0 Community (odoo:19.0) |
+| Database | PostgreSQL 15 (postgres:15) |
 | Chạy local | Docker Compose |
 | Hệ điều hành | Windows 10/11 (WSL 2), macOS |
 | Công cụ | Docker Desktop, Git, VS Code |
-| Odoo URL | `http://localhost:8069` |
-| Biến cấu hình port | `ODOO_HTTP_PORT` |
+| Odoo URL | http://localhost:8069 |
+| Biến cấu hình port | ODOO_HTTP_PORT |
 | Database local của Leader | Leo |
 | Docker project local | odoo-lab-correct |
 
@@ -62,7 +62,7 @@ custom_addons/erp_knowledge_student
 Container availability:
 Confirmed
 
-Không commit `.env`, `config/odoo.conf`, database dump, filestore, token, mật khẩu, dataset nhạy cảm, model checkpoint lớn hoặc file log có dữ liệu cá nhân. Dùng `.env.example` và tài liệu hướng dẫn để chia sẻ cấu hình mẫu.
+Không commit .env, config/odoo.conf, database dump, filestore, token, mật khẩu, dataset nhạy cảm, model checkpoint lớn hoặc file log có dữ liệu cá nhân. Dùng .env.example và tài liệu hướng dẫn để chia sẻ cấu hình mẫu.
 
 ---
 
@@ -70,7 +70,7 @@ Không commit `.env`, `config/odoo.conf`, database dump, filestore, token, mật
 
 ### 4.1. Cấu trúc repository
 
-```text
+text
 .
 ├── compose.yaml
 ├── .env.example
@@ -117,31 +117,31 @@ Không commit `.env`, `config/odoo.conf`, database dump, filestore, token, mật
 ├── SRS/
 ├── SWD/
 └── README.md
-```
+
 
 ### 4.2. Quy tắc đặt tên
 
-- Tên addon: `erp_knowledge_student`.
-- Thư mục addon: `custom_addons/erp_knowledge_student/`.
-- Python file và technical name dùng `snake_case`.
-- XML ID đặt prefix nhất quán, ví dụ `erp_knowledge_student.view_...`, `erp_knowledge_student.group_...`.
-- Tên model mới dùng prefix `erp.knowledge...`; không đặt trùng model native.
+- Tên addon: erp_knowledge_student.
+- Thư mục addon: custom_addons/erp_knowledge_student/.
+- Python file và technical name dùng snake_case.
+- XML ID đặt prefix nhất quán, ví dụ erp_knowledge_student.view_..., erp_knowledge_student.group_....
+- Tên model mới dùng prefix erp.knowledge...; không đặt trùng model native.
 - Tên field mô tả đúng nghiệp vụ, không dùng cùng một tên cho hai ý nghĩa khác nhau.
-- Tên branch: `feature/PMP-<id>-mo-ta-ngan`, `fix/PMP-<id>-mo-ta-ngan`, `docs/PMP-<id>-mo-ta-ngan`.
+- Tên branch: feature/PMP-<id>-mo-ta-ngan, fix/PMP-<id>-mo-ta-ngan, docs/PMP-<id>-mo-ta-ngan.
 
 ### 4.3. Trách nhiệm các thư mục trong addon
 
 | Thư mục | Nội dung |
 |---|---|
-| `models/` | Model mới, model inheritance, field, constraint và business method |
-| `services/` | Logic tích hợp AI service, retrieval, mapping và xử lý kết quả |
-| `security/` | Groups, ACL, record rules |
-| `views/` | Form/list/search, menu, action và view inheritance |
-| `data/` | Dữ liệu cấu hình có XML ID ổn định, cron nếu được duyệt |
-| `demo/` | Dữ liệu giả phục vụ demo/test; không dùng làm bằng chứng dữ liệu thật |
-| `wizard/` | Wizard thao tác nhiều bước |
-| `controllers/` | HTTP route nếu thực sự cần; phải kiểm tra authentication/authorization |
-| `tests/` | Unit/TransactionCase/HttpCase và test phân quyền/tích hợp |
+| models/ | Model mới, model inheritance, field, constraint và business method |
+| services/ | Logic tích hợp AI service, retrieval, mapping và xử lý kết quả |
+| security/ | Groups, ACL, record rules |
+| views/ | Form/list/search, menu, action và view inheritance |
+| data/ | Dữ liệu cấu hình có XML ID ổn định, cron nếu được duyệt |
+| demo/ | Dữ liệu giả phục vụ demo/test; không dùng làm bằng chứng dữ liệu thật |
+| wizard/ | Wizard thao tác nhiều bước |
+| controllers/ | HTTP route nếu thực sự cần; phải kiểm tra authentication/authorization |
+| tests/ | Unit/TransactionCase/HttpCase và test phân quyền/tích hợp |
 
 Mọi người có thể tạo file rỗng cho các thư mục không phải của mình. Tui khuyến khích nên có đầy đủ cấu trúc toàn project (kể cả folder đó mình chẳng đụng vào) ngay từ đầu sẽ dễ làm việc với nhau hơn.
 
@@ -155,9 +155,9 @@ Mọi người có thể tạo file rỗng cho các thư mục không phải c�
 
 | Trường hợp | Cách làm |
 |---|---|
-| Knowledge native có mặt, được phép dùng và model đáp ứng | Kế thừa model native bằng `_inherit`; dùng field/action native đã xác minh |
+| Knowledge native có mặt, được phép dùng và model đáp ứng | Kế thừa model native bằng _inherit; dùng field/action native đã xác minh |
 | Native có nhưng thiếu field hoặc nghiệp vụ | Mở rộng native; chỉ tạo model phụ cho snapshot, proposal, job hoặc dữ liệu quan hệ còn thiếu |
-| Native không có/không được phép dùng/không đáp ứng yêu cầu cốt lõi | Chỉ sau ADR mới tạo model bài riêng `erp.knowledge.article` |
+| Native không có/không được phép dùng/không đáp ứng yêu cầu cốt lõi | Chỉ sau ADR mới tạo model bài riêng erp.knowledge.article |
 
 Không coi tên model dự kiến là tên kỹ thuật đã xác nhận. Tên model, field, method và XML ID phải lấy từ Developer Mode/source của đúng bản cài.
 
@@ -169,15 +169,15 @@ Bảng dưới đây là **logical design**, không phải tuyên bố rằng c�
 
 | Đối tượng | Technical name dự kiến | Trách nhiệm |
 |---|---|---|
-| Article | Native model đã xác minh; fallback mới là `erp.knowledge.article` | Bài tri thức chính |
-| Article revision/snapshot | `erp.knowledge.version` (nếu native không đáp ứng) | Lưu snapshot bất biến và lịch sử nội dung |
-| Topic | `erp.knowledge.topic` | Chủ đề phân cấp |
-| Tag | Ưu tiên tag native nếu phù hợp; nếu không, đề xuất `erp.knowledge.tag` | Từ khóa phẳng |
-| AI proposal | `erp.knowledge.ai.proposal` | Kết quả AI chờ người dùng xem xét |
-| AI run/job | `erp.knowledge.ai.run` | Theo dõi request, trạng thái, retry và kết quả |
+| Article | Native model đã xác minh; fallback mới là erp.knowledge.article | Bài tri thức chính |
+| Article revision/snapshot | erp.knowledge.version (nếu native không đáp ứng) | Lưu snapshot bất biến và lịch sử nội dung |
+| Topic | erp.knowledge.topic | Chủ đề phân cấp |
+| Tag | Ưu tiên tag native nếu phù hợp; nếu không, đề xuất erp.knowledge.tag | Từ khóa phẳng |
+| AI proposal | erp.knowledge.ai.proposal | Kết quả AI chờ người dùng xem xét |
+| AI run/job | erp.knowledge.ai.run | Theo dõi request, trạng thái, retry và kết quả |
 | Source reference | Chỉ tạo model riêng nếu quan hệ native không đủ | Lưu nguồn, version và provenance |
 
-**Quy tắc:** không tạo các model phụ nếu model native đã có chức năng tương đương và đáp ứng bảo mật/AC. Mọi technical name mới phải được ghi trong `native-model-inventory.md` hoặc data dictionary trước khi merge.
+**Quy tắc:** không tạo các model phụ nếu model native đã có chức năng tương đương và đáp ứng bảo mật/AC. Mọi technical name mới phải được ghi trong native-model-inventory.md hoặc data dictionary trước khi merge.
 
 ### 5.3. Trường dữ liệu tối thiểu cần thống nhất
 
@@ -200,25 +200,25 @@ G0 là bước xác minh nền tảng và chốt policy. Không được bỏ qu
 |---|---|---|---|
 | G0-01 | Odoo version/edition và Knowledge | Đã kiểm tra Odoo 19 Community; knowledge = uninstallable trong DB Leo. Chọn Custom theo ADR-001 | docs/G0/PMP-36-evidence.md |
 | G0-02 | Technical names | base và mail đã xác minh; model và XML ID custom chờ triển khai | docs/02_design/native-model-inventory.md |
-| G0-03 | Role và workflow | One-step Approval | `role-permission-matrix.md`, `workflow-and-states.md` |
-| G0-04 | Taxonomy | Topic + Tag | `taxonomy-design.md` |
+| G0-03 | Role và workflow | One-step Approval | role-permission-matrix.md, workflow-and-states.md |
+| G0-04 | Taxonomy | Topic + Tag | taxonomy-design.md |
 | G0-05 | Quyền bài viết/file | Owner + Group + Company | docs/02_design/access-control-matrix.md |
 | G0-06 | Nguồn dữ liệu AI-02 | Chỉ case/ticket đã giải quyết, có xác nhận và được phép sử dụng; nguồn thực tế còn phải xác minh | Dataset/source manifest, quyền và redaction |
 | G0-07 | Dataset AI-01 | Query–article/chunk relevance có nhãn người đánh giá và no-answer | Dataset card, split plan |
-| G0-08 | Hạ tầng AI | AI service nội bộ qua HTTP | `ai-infrastructure-design.md` |
+| G0-08 | Hạ tầng AI | AI service nội bộ qua HTTP | ai-infrastructure-design.md |
 | G0-09 | Versioning, snapshot, conflict, audit, job | Dùng native nếu chứng minh đáp ứng; nếu thiếu thì custom phần thiếu | Design + test plan |
-| G0-10 | Addon dependencies và tích hợp | `base`, `mail` là baseline public dependencies đã đối chiếu; dependency khác phải xác minh | Manifest/ADR |
+| G0-10 | Addon dependencies và tích hợp | base, mail là baseline public dependencies đã đối chiếu; dependency khác phải xác minh | Manifest/ADR |
 
 ### 6.2. Trạng thái quyết định
 
 Sử dụng thống nhất:
 
-- `Confirmed`: đã có bằng chứng hoặc người có thẩm quyền xác nhận.
-- `Proposed`: đang đề xuất, chưa được duyệt.
-- `Pending`: chưa đủ thông tin/quyết định.
-- `Blocked`: không thể tiếp tục do thiếu quyền, dữ liệu, môi trường hoặc quyết định.
-- `Implemented`: đã code nhưng chưa nghiệm thu.
-- `Done`: AC đạt, test có bằng chứng và reviewer chấp nhận.
+- Confirmed: đã có bằng chứng hoặc người có thẩm quyền xác nhận.
+- Proposed: đang đề xuất, chưa được duyệt.
+- Pending: chưa đủ thông tin/quyết định.
+- Blocked: không thể tiếp tục do thiếu quyền, dữ liệu, môi trường hoặc quyết định.
+- Implemented: đã code nhưng chưa nghiệm thu.
+- Done: AC đạt, test có bằng chứng và reviewer chấp nhận.
 
 ### 6.3. Cách xác minh native Odoo
 
@@ -229,9 +229,9 @@ Sử dụng thống nhất:
 5. Vào Technical → Database Structure → Models để kiểm tra field.
 6. Kiểm tra ACL, record rules, groups và quyền attachment.
 7. Nếu có source addons, đối chiếu Python/XML của đúng version.
-8. Ghi bằng chứng và technical name vào `docs/02_design/native-model-inventory.md`.
+8. Ghi bằng chứng và technical name vào docs/02_design/native-model-inventory.md.
 
-**Không được** đoán `inherit_id`, state selection, action method hoặc XML ID dựa trên tên menu/hướng dẫn của version khác.
+**Không được** đoán inherit_id, state selection, action method hoặc XML ID dựa trên tên menu/hướng dẫn của version khác.
 
 ---
 
@@ -239,7 +239,7 @@ Sử dụng thống nhất:
 
 ### 7.1. Luồng thống nhất
 
-```text
+text
 Draft
   |
   | Author gửi duyệt
@@ -253,7 +253,7 @@ Published              Draft
   | Knowledge Admin/actor có quyền archive
   v
 Archived
-```
+
 
 ### 7.2. Vai trò
 
@@ -297,7 +297,7 @@ Các nhãn khái niệm ở trên là policy của nhóm. Nếu model native có
 
 Ví dụ:
 
-```text
+text
 Topic:
 Nhân sự
 └── Chế độ nhân viên
@@ -305,7 +305,7 @@ Nhân sự
 
 Tags:
 annual-leave, leave-request, employee
-```
+
 
 Không tạo Category riêng trong MVP vì top-level Topic đã đóng vai trò nhóm chủ đề. Topic/Tag độc lập với workflow state.
 
@@ -440,7 +440,7 @@ Approval date: 27/12/2026
 
 ### 10.1. Kiến trúc
 
-```text
+text
 User
   |
   v
@@ -462,7 +462,7 @@ Odoo Proposal / Draft
   |
   v
 Human review -> normal Knowledge workflow
-```
+
 
 Odoo quản lý người yêu cầu, quyền, nguồn, request/job, trạng thái, kết quả và quyết định của con người. AI Service thực hiện inference bằng model do nhóm huấn luyện/vận hành nội bộ.
 
@@ -473,11 +473,11 @@ Odoo quản lý người yêu cầu, quyền, nguồn, request/job, trạng thá
 | KNW-AI-01 | Tìm tri thức theo câu hỏi có phiên bản và quyền | Query, bài/đoạn Published có quyền, taxonomy và version | Top-k article/chunk, citation, source/version, trạng thái no-answer/abstain |
 | KNW-AI-02 | Tạo đề xuất bài tri thức từ hồ sơ đã giải quyết | Case/ticket đã đóng có xác nhận, ghi chú xử lý và nguồn được phép | Bài nháp có citations/source spans, redaction report và cảnh báo thiếu dữ kiện |
 
-Yêu cầu train, dataset, split, baseline, ablation, metric và nghiệm thu chi tiết được quy định trong `Knowledge/REQUIREMENTS.md` và `AI_REQUIREMENTS_STANDARD.md`. README này không thay thế các tiêu chí đó.
+Yêu cầu train, dataset, split, baseline, ablation, metric và nghiệm thu chi tiết được quy định trong Knowledge/REQUIREMENTS.md và AI_REQUIREMENTS_STANDARD.md. README này không thay thế các tiêu chí đó.
 
 ### 10.3. Giao tiếp và job
 
-- Odoo gọi AI Service qua HTTP nội bộ; endpoint, request/response schema và authentication phải được ghi trong `ai-infrastructure-design.md`.
+- Odoo gọi AI Service qua HTTP nội bộ; endpoint, request/response schema và authentication phải được ghi trong ai-infrastructure-design.md.
 - Tác vụ ngắn có thể gọi đồng bộ nếu timeout được kiểm soát.
 - Tác vụ dài dùng request/job bất đồng bộ; không giữ Odoo HTTP worker chờ inference lâu.
 - Job cần state, idempotency key, attempt count, timestamps, error code/summary và result reference.
@@ -523,15 +523,15 @@ Các hành động cần truy vết: submit, approve, return, publish, archive/r
 
 Baseline dependency đã được đối chiếu trong tài liệu custom là:
 
-```python
+python
 'depends': ['base', 'mail']
-```
+
 
 Chỉ thêm dependency khi:
 1. module thực sự được cài trên môi trường đích;
 2. đúng version Odoo 19;
 3. được nhóm chấp nhận;
-4. có lý do và được ghi trong `CUSTOMIZATION.md`/ADR.
+4. có lý do và được ghi trong CUSTOMIZATION.md/ADR.
 
 Không khai báo dependency vào Knowledge native nếu module đó không tồn tại trong Odoo Community image của nhóm. Nếu môi trường có app Knowledge từ nguồn khác, phải xác minh nguồn cài, quyền sử dụng và technical module name trước.
 
@@ -539,29 +539,29 @@ Không khai báo dependency vào Knowledge native nếu module đó không tồn
 
 ## 13. Cài đặt và chạy local
 
-Các lệnh dưới đây giả định repository đã có `compose.yaml`, `.env.example` và `config/odoo.conf.example`.
+Các lệnh dưới đây giả định repository đã có compose.yaml, .env.example và config/odoo.conf.example.
 
 ### 13.1. Khởi tạo
 
-```bash
+bash
 git clone https://github.com/tramnhb401-gif/-noname-.git
 cd <ten-thu-muc-repo>
 
 cp .env.example .env
 cp config/odoo.conf.example config/odoo.conf
-```
+
 
 Mở hai file cấu hình local và đặt mật khẩu riêng. Không commit file thật.
 
 ### 13.2. Khởi động
 
-```bash
+bash
 docker compose config --quiet
 docker compose up -d
 docker compose ps
-```
 
-Truy cập `http://localhost:8069`.
+
+Truy cập http://localhost:8069.
 
 ### 13.3. Addons path
 
@@ -569,49 +569,49 @@ Truy cập `http://localhost:8069`.
 
 | Thành phần | Quy ước |
 |---|---|
-| Add-on Knowledge | `erp_knowledge_student` |
-| Thư mục source | `custom_addons/erp_knowledge_student/` |
-| Đường dẫn trong container | `/mnt/extra-addons/erp_knowledge_student/` |
+| Add-on Knowledge | erp_knowledge_student |
+| Thư mục source | custom_addons/erp_knowledge_student/ |
+| Đường dẫn trong container | /mnt/extra-addons/erp_knowledge_student/ |
 | Trạng thái source trong container | Confirmed |
-| Dependencies | `base`, `mail` |
+| Dependencies | base, mail |
 
-Compose hiện mount `./addons` vào `/mnt/extra-addons`.
+Compose hiện mount ./addons vào /mnt/extra-addons.
 
 Khi triển khai Knowledge, nhóm cần cập nhật cấu hình
-Compose để Odoo nhận `custom_addons`.
+Compose để Odoo nhận custom_addons.
 
 Sau khi cập nhật, xác minh module xuất hiện trong
 container và được Odoo nhận diện trước khi đánh dấu
 Verified.
 
-Các addon `lab_equipment` và `lab_sale_extension`
+Các addon lab_equipment và lab_sale_extension
 là addon lab hiện có.
 
 ### 13.4. Cài/nâng cấp addon
 
 Sau khi addon đã có manifest và được mount:
 
-```bash
+bash
 docker compose stop web
 # Cài lần đầu:
 docker compose run --rm web odoo -d odoo_lab -i erp_knowledge_student --stop-after-init --no-http
 # Những lần sau thay -i bằng -u:
 # docker compose run --rm web odoo -d odoo_lab -u erp_knowledge_student --stop-after-init --no-http
 docker compose up -d web
-```
 
-Nếu service trong `compose.yaml` không tên `web`, thay bằng đúng service name. Chạy trên database test trước; không cài thử trên database demo/chính của nhóm.
+
+Nếu service trong compose.yaml không tên web, thay bằng đúng service name. Chạy trên database test trước; không cài thử trên database demo/chính của nhóm.
 
 ### 13.5. Kiểm thử
 
-- Dùng database riêng `odoo_test`.
+- Dùng database riêng odoo_test.
 - Chạy automated test theo tag addon sau khi test package đã được tạo.
 - Test tối thiểu: install/upgrade, ACL/record rules, workflow, version conflict, attachment, link, idempotency, timeout/retry và AI service unavailable.
-- Ghi lệnh chạy, kết quả và evidence vào `docs/test/`.
+- Ghi lệnh chạy, kết quả và evidence vào docs/test/.
 
 ### 13.6. Backup
 
-Backup database và filestore trước migration/upgrade lớn. Không chạy `docker compose down -v` nếu chưa chủ động muốn xóa volume dữ liệu.
+Backup database và filestore trước migration/upgrade lớn. Không chạy docker compose down -v nếu chưa chủ động muốn xóa volume dữ liệu.
 
 ---
 
@@ -619,25 +619,25 @@ Backup database và filestore trước migration/upgrade lớn. Không chạy `d
 
 ### 14.1. Quy trình làm việc
 
-1. Nhận task Jira và chuyển `In Progress`.
+1. Nhận task Jira và chuyển In Progress.
 2. Cập nhật main trước khi tạo branch.
 3. Tạo branch riêng gắn Jira key.
 4. Commit nhỏ, mô tả rõ.
 5. Push branch và tạo Pull Request.
 6. Thành viên khác review; assignee xử lý comment.
-7. Leader kiểm tra dependency, security, test và merge vào `main`.
-8. Chỉ chuyển Jira `Done` khi PR đã merge và Acceptance Criteria/test đạt.
+7. Leader kiểm tra dependency, security, test và merge vào main.
+8. Chỉ chuyển Jira Done khi PR đã merge và Acceptance Criteria/test đạt.
 
 Ví dụ:
 
-```bash
+bash
 git checkout main
 git pull
 git checkout -b feature/PMP-29-topic-tag
 git add .
 git commit -m "PMP-29: Implement topic and tag taxonomy"
 git push -u origin feature/PMP-29-topic-tag
-```
+
 
 ### 14.2. Quy tắc tránh xung đột khi code song song
 
@@ -646,7 +646,7 @@ git push -u origin feature/PMP-29-topic-tag
 - Trước khi code model, người phụ trách phải cập nhật data dictionary/model inventory và thông báo nhóm.
 - Nếu cần dùng model/field của task khác, thống nhất technical name và contract trước khi import.
 - Không sửa manifest/dependency/security group chung nếu chưa thông báo Leader.
-- Không merge trực tiếp vào `main`; chỉ Leader tích hợp repo gốc.
+- Không merge trực tiếp vào main; chỉ Leader tích hợp repo gốc.
 - Nếu phát hiện README/ADR không khớp code, dừng phần phụ thuộc và tạo issue cập nhật quyết định; không tự chọn cách khác.
 
 ### 14.3. Definition of Done
@@ -667,10 +667,10 @@ Phân công chi tiết theo Jira có thể thay đổi, nhưng interface chung k
 
 | Workstream | Phạm vi | Tài liệu/đầu ra cần cập nhật |
 |---|---|---|
-| G0 / Architecture | Odoo edition, native inventory, ADR, module dependency, model contract | `assumptions-and-g0.md`, `native-model-inventory.md`, ADR |
-| Core / Workflow | Article extension, state transition, submit/approve/return, snapshot/version | `workflow-and-states.md`, data dictionary, tests |
-| Security / Taxonomy | Owner+Group, ACL/rules, attachment/link, Topic+Tag | `access-control-matrix.md`, `taxonomy-design.md`, security tests |
-| AI / Integration / QA | Internal AI service, AI-01/02 contract, job, evaluation, integration tests | `ai-infrastructure-design.md`, dataset cards, test report |
+| G0 / Architecture | Odoo edition, native inventory, ADR, module dependency, model contract | assumptions-and-g0.md, native-model-inventory.md, ADR |
+| Core / Workflow | Article extension, state transition, submit/approve/return, snapshot/version | workflow-and-states.md, data dictionary, tests |
+| Security / Taxonomy | Owner+Group, ACL/rules, attachment/link, Topic+Tag | access-control-matrix.md, taxonomy-design.md, security tests |
+| AI / Integration / QA | Internal AI service, AI-01/02 contract, job, evaluation, integration tests | ai-infrastructure-design.md, dataset cards, test report |
 
 Mỗi thành viên có thể hỗ trợ chéo, nhưng mỗi model/file cần một người chịu trách nhiệm chính và một người review.
 
@@ -678,15 +678,15 @@ Mỗi thành viên có thể hỗ trợ chéo, nhưng mỗi model/file cần m�
 
 ## 16. Tài liệu chuẩn và thứ tự đọc
 
-1. `README.md` — quyết định chung, quy tắc làm việc và cấu trúc repo.
-2. `Knowledge/README.md` — mục lục tài liệu Knowledge.
-3. `Knowledge/REQUIREMENTS.md` — yêu cầu, main flow, RQ và AC.
-4. `Knowledge/CUSTOMIZATION.md` — kế hoạch chuyển thể/custom Odoo.
-5. `Knowledge/EXAMPLES.md` — dữ liệu và tình huống minh họa.
-6. `CUSTOMIZATION_GUIDE.md` — hướng dẫn custom Odoo chung.
-7. `AI_REQUIREMENTS_STANDARD.md` — yêu cầu huấn luyện/đánh giá AI.
-8. `REFERENCE_SOURCES.md` — nguồn tham khảo và giới hạn dẫn chứng.
-9. `docs/00_project-charter/assumptions-and-g0.md` và các tài liệu trong `docs/02_design/` — quyết định chi tiết đã được xác nhận.
+1. README.md — quyết định chung, quy tắc làm việc và cấu trúc repo.
+2. Knowledge/README.md — mục lục tài liệu Knowledge.
+3. Knowledge/REQUIREMENTS.md — yêu cầu, main flow, RQ và AC.
+4. Knowledge/CUSTOMIZATION.md — kế hoạch chuyển thể/custom Odoo.
+5. Knowledge/EXAMPLES.md — dữ liệu và tình huống minh họa.
+6. CUSTOMIZATION_GUIDE.md — hướng dẫn custom Odoo chung.
+7. AI_REQUIREMENTS_STANDARD.md — yêu cầu huấn luyện/đánh giá AI.
+8. REFERENCE_SOURCES.md — nguồn tham khảo và giới hạn dẫn chứng.
+9. docs/00_project-charter/assumptions-and-g0.md và các tài liệu trong docs/02_design/ — quyết định chi tiết đã được xác nhận.
 
 Nếu hai tài liệu mâu thuẫn:
 1. Không tự chọn theo ý cá nhân.
